@@ -1,0 +1,259 @@
+/* =============================================
+   ManVtee Pictures — availability.css
+   Availability / Calendar page styles
+   Day states: available · partial · full · today · past
+   ============================================= */
+
+/* ---------- Page Header ---------- */
+.page-header {
+  padding: 150px 40px 52px;
+  text-align: center;
+  background: var(--black);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.1;
+  margin-top: 14px;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 16px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Calendar Section ---------- */
+.calendar-section {
+  background: var(--black);
+  padding: 0 40px 110px;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Calendar Wrap ---------- */
+.calendar-wrap {
+  width: 100%;
+  max-width: 560px;
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 36px 32px 32px;
+}
+
+/* ---------- Calendar Header ---------- */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.cal-month-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: 0.02em;
+}
+
+.cal-nav {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 10px;
+  transition: color 0.25s ease;
+  font-family: var(--font-body);
+}
+
+.cal-nav:hover {
+  color: var(--white);
+}
+
+/* ---------- Day Labels Row ---------- */
+.cal-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+
+.cal-days-header span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.35);
+  padding: 8px 0;
+}
+
+/* ---------- Calendar Grid ---------- */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+/* ---------- Day Cell Base ---------- */
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.25);
+  cursor: default;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  position: relative;
+  user-select: none;
+}
+
+/* Empty filler cells */
+.cal-day.empty {
+  background: transparent;
+  pointer-events: none;
+}
+
+/* ---- Past dates — greyed out, not clickable ---- */
+.cal-day.past {
+  color: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+/* ---- Today — gold border ---- */
+.cal-day.today {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ---- Available — open, no bookings ---- */
+.cal-day.available {
+  background: rgba(30, 90, 50, 0.45);
+  color: #6ecf8a;
+  cursor: pointer;
+  font-weight: 500;
+  border-color: rgba(60, 160, 90, 0.2);
+}
+
+.cal-day.available:hover {
+  background: rgba(40, 120, 65, 0.65);
+  border-color: rgba(80, 180, 110, 0.5);
+  color: #8deba3;
+}
+
+/* ---- Partial — booked but hours remain ---- */
+.cal-day.partial {
+  background: rgba(180, 120, 10, 0.35);
+  color: #e8b84a;
+  cursor: pointer;
+  font-weight: 500;
+  border-color: rgba(212, 175, 55, 0.25);
+}
+
+.cal-day.partial:hover {
+  background: rgba(200, 140, 15, 0.55);
+  border-color: rgba(212, 175, 55, 0.5);
+  color: #ffd060;
+}
+
+/* Dot indicator for partial */
+.cal-day.partial::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e8b84a;
+  opacity: 0.8;
+}
+
+/* ---- Fully Booked — no hours left ---- */
+.cal-day.full {
+  background: rgba(100, 20, 20, 0.35);
+  color: rgba(200, 80, 80, 0.6);
+  cursor: not-allowed;
+  font-weight: 400;
+  border-color: rgba(180, 60, 60, 0.15);
+  text-decoration: line-through;
+  text-decoration-color: rgba(200, 80, 80, 0.35);
+}
+
+/* ---- Selected date ---- */
+.cal-day.selected {
+  background: rgba(224, 168, 34, 0.2);
+  border-color: var(--gold);
+  color: var(--gold-light, #ffd060);
+  font-weight: 700;
+}
+
+/* ---------- Legend ---------- */
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  justify-content: center;
+  margin-top: 28px;
+  max-width: 560px;
+  width: 100%;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-dot.available { background: rgba(30, 90, 50, 0.7); border: 1px solid rgba(60,160,90,.4); }
+.legend-dot.partial   { background: rgba(180, 120, 10, 0.55); border: 1px solid rgba(212,175,55,.4); }
+.legend-dot.full      { background: rgba(100, 20, 20, 0.55); border: 1px solid rgba(180,60,60,.3); }
+.legend-dot.today     { background: transparent; border: 1px solid var(--gold); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .page-header {
+    padding: 120px 24px 40px;
+  }
+
+  .calendar-section {
+    padding: 0 16px 80px;
+  }
+
+  .calendar-wrap {
+    padding: 24px 16px 20px;
+  }
+
+  .cal-day {
+    font-size: 12px;
+  }
+
+  .cal-legend {
+    gap: 12px 20px;
+  }
+}

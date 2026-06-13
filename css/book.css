@@ -1,0 +1,328 @@
+/* =============================================
+   ManVtee Pictures — book.css
+   Book Now page styles
+   ============================================= */
+
+/* ---------- Page Header ---------- */
+.page-header {
+  padding: 150px 40px 48px;
+  text-align: center;
+  background: var(--black);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 6vw, 68px);
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.12;
+  margin-top: 14px;
+}
+
+/* ---------- Book Section ---------- */
+.book-section {
+  background: var(--black);
+  padding: 10px 40px 100px;
+  display: flex;
+  justify-content: center;
+}
+
+.book-form-wrap {
+  width: 100%;
+  max-width: 484px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Form Rows ---------- */
+.form-row {
+  width: 100%;
+}
+
+.form-row.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group {
+  position: relative;
+  width: 100%;
+}
+
+/* ---------- Inputs ---------- */
+.form-input {
+  width: 100%;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 300;
+  padding: 15px 18px;
+  outline: none;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+}
+
+.form-input:focus {
+  border-color: rgba(224, 168, 34, 0.55);
+  background: #1e1e1e;
+}
+
+/* Date & time inputs — style the native picker icon */
+.form-input[type="date"],
+.form-input[type="time"] {
+  color-scheme: dark;
+}
+
+/* ---------- Select ---------- */
+.select-wrap {
+  position: relative;
+}
+
+.form-select {
+  cursor: pointer;
+  padding-right: 40px;
+}
+
+.form-select option {
+  background: #1a1a1a;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.select-arrow {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+
+/* ---------- Textarea ---------- */
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.7;
+}
+
+/* ---------- Submit Button ---------- */
+.btn-submit {
+  width: 100%;
+  background: var(--gold);
+  color: var(--black);
+  border: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 18px 24px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+  margin-top: 4px;
+}
+
+.btn-submit:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+/* ---------- Success Message ---------- */
+.form-success {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 40px 20px;
+  border: 1px solid rgba(224, 168, 34, 0.25);
+  background: rgba(224, 168, 34, 0.04);
+  animation: fadeUp 0.6s ease both;
+}
+
+.form-success svg {
+  color: var(--gold);
+}
+
+.form-success h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--white);
+}
+
+.form-success p {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.75;
+  max-width: 320px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .page-header {
+    padding: 120px 24px 36px;
+  }
+
+  .book-section {
+    padding: 10px 20px 80px;
+  }
+
+  .form-row.two-col {
+    grid-template-columns: 1fr;
+  }
+}
+/* ---------- Price Display ---------- */
+.price-display {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  padding: 10px 18px;
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  margin: 0;
+}
+
+/* ---------- Time Slot Picker ---------- */
+.time-slots-wrap {
+  width: 100%;
+  padding: 18px 0 4px;
+}
+
+.slots-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0 0 14px;
+}
+
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.time-slot {
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 10px 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  border-radius: 0;
+}
+
+.time-slot:hover:not(.disabled) {
+  border-color: rgba(212, 175, 55, 0.5);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--gold);
+}
+
+.time-slot.selected {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.time-slot.disabled {
+  background: #111;
+  border-color: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.18);
+  cursor: not-allowed;
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.slots-full-msg {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  padding: 16px 0;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 600px) {
+  .time-slot-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+
+.success-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  text-align: left;
+  width: 100%;
+  max-width: 420px;
+}
+
+.success-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(224,168,34,0.15);
+  padding: 14px 16px;
+  border-radius: 4px;
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e0a822;
+  color: #0a0a0a;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step-text strong {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.step-text span {
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+  line-height: 1.6;
+}

@@ -1,0 +1,191 @@
+/* =============================================
+   ManVtee Pictures — contact.css
+   Contact page styles
+   ============================================= */
+
+/* ---------- Page Header ---------- */
+.page-header {
+  padding: 150px 40px 48px;
+  text-align: center;
+  background: var(--black);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.1;
+  margin-top: 14px;
+}
+
+/* ---------- Contact Section ---------- */
+.contact-section {
+  background: var(--black);
+  padding: 20px 40px 110px;
+  display: flex;
+  justify-content: center;
+}
+
+.contact-wrap {
+  width: 100%;
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 80px;
+  align-items: start;
+}
+
+/* ---------- Left: Contact Info ---------- */
+.contact-info-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 32px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.info-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(224, 168, 34, 0.12);
+  border: 1px solid rgba(224, 168, 34, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--gold);
+  transition: background 0.3s ease;
+}
+
+.info-item:hover .info-icon {
+  background: rgba(224, 168, 34, 0.2);
+}
+
+.info-item span {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Right: Form ---------- */
+.contact-form-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-group {
+  width: 100%;
+}
+
+.form-input {
+  width: 100%;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 300;
+  padding: 15px 18px;
+  outline: none;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+.form-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.form-input:focus {
+  border-color: rgba(224, 168, 34, 0.5);
+  background: #1a1a1a;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.75;
+}
+
+/* ---------- Submit Button ---------- */
+.btn-submit {
+  width: 100%;
+  background: var(--gold);
+  color: var(--black);
+  border: none;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 17px 24px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease;
+  margin-top: 2px;
+}
+
+.btn-submit:hover {
+  background: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.btn-submit:active {
+  transform: translateY(0);
+}
+
+/* ---------- Success Message ---------- */
+.form-success {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 20px;
+  border: 1px solid rgba(224, 168, 34, 0.2);
+  background: rgba(224, 168, 34, 0.04);
+  animation: fadeUp 0.6s ease both;
+}
+
+.form-success svg {
+  color: var(--gold);
+}
+
+.form-success h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--white);
+}
+
+.form-success p {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.75;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 700px) {
+  .page-header {
+    padding: 120px 24px 36px;
+  }
+
+  .contact-section {
+    padding: 20px 20px 80px;
+  }
+
+  .contact-wrap {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+}

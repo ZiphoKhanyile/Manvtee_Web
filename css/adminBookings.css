@@ -1,0 +1,172 @@
+/* =============================================
+   ManVtee Pictures — adminBookings.css
+   ============================================= */
+
+/* ---- Top bar with filters ---- */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.booking-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.45);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 6px 16px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.25s ease;
+}
+
+.filter-tab:hover {
+  color: rgba(255,255,255,0.8);
+  border-color: rgba(255,255,255,0.25);
+}
+
+.filter-tab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--black);
+  font-weight: 600;
+}
+
+/* ---- Table card ---- */
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---- Table ---- */
+.bookings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.bookings-table thead tr {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.bookings-table th {
+  padding: 14px 20px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bookings-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  vertical-align: middle;
+  color: rgba(255,255,255,0.8);
+}
+
+.bookings-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bookings-table tbody tr:hover td {
+  background: rgba(255,255,255,0.02);
+}
+
+/* Client cell */
+.client-name {
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+
+.client-email {
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.35);
+}
+
+/* Amount */
+.amount-cell {
+  font-weight: 500;
+  color: var(--white);
+}
+
+/* Payment */
+.payment-cell {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+}
+
+/* ---- Status dropdown ---- */
+.status-select-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.status-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--dark3);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 28px 6px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.25s ease;
+  min-width: 120px;
+}
+
+.status-select:focus {
+  border-color: rgba(224,168,34,0.4);
+}
+
+.status-select option {
+  background: #1c1c1c;
+  color: var(--white);
+}
+
+.select-chevron {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ---- Hidden rows (filtered) ---- */
+.booking-tr.hidden { display: none; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .bookings-table th:nth-child(6),
+  .bookings-table td:nth-child(6) { display: none; }
+}
+
+@media (max-width: 700px) {
+  .bookings-table th:nth-child(3),
+  .bookings-table td:nth-child(3),
+  .bookings-table th:nth-child(4),
+  .bookings-table td:nth-child(4) { display: none; }
+
+  .admin-topbar { flex-direction: column; align-items: flex-start; }
+}

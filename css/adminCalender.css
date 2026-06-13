@@ -1,0 +1,208 @@
+/* =============================================
+   ManVtee Pictures — adminCalendar.css
+   ============================================= */
+
+/* ---- Override admin-main gap for calendar ---- */
+.admin-main {
+  gap: 16px;
+}
+
+/* ---- Two-column layout ---- */
+.cal-layout {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 16px;
+  align-items: start;
+  width: 100%;
+}
+
+/* ---- Calendar card ---- */
+.cal-card {
+  padding: 28px 24px 24px;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* ---- Header ---- */
+.cal-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.cal-title {
+  font-family: var(--font-disp);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--white);
+  text-align: center;
+  flex: 1;
+}
+
+.cal-nav {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.45);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 14px;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+
+.cal-nav:hover { color: var(--white); }
+
+/* ---- Day labels row ---- */
+.cal-day-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+  width: 100%;
+}
+
+.cal-day-labels span {
+  text-align: left;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ---- Grid ---- */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  width: 100%;
+}
+
+/* ---- Day cell ---- */
+.cal-cell {
+  min-height: 90px;
+  padding: 10px 8px;
+  border: 1px solid transparent;
+  cursor: default;
+  position: relative;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.cal-cell.empty {
+  background: transparent;
+  pointer-events: none;
+}
+
+.cal-cell.has-booking {
+  cursor: pointer;
+}
+
+.cal-cell.has-booking:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.08);
+}
+
+.cal-cell.today {
+  background: rgba(80, 60, 10, 0.45);
+  border-radius: 6px;
+}
+
+.cal-cell.selected {
+  background: rgba(139, 100, 10, 0.5);
+  border-color: rgba(224,168,34,0.3);
+  border-radius: 6px;
+}
+
+.day-num {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+  display: block;
+  line-height: 1;
+}
+
+.cal-cell.today .day-num,
+.cal-cell.selected .day-num {
+  color: var(--white);
+}
+
+/* Booking dot */
+.booking-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+}
+
+/* ---- Detail panel ---- */
+.detail-card {
+  padding: 20px 18px;
+}
+
+.detail-date {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  line-height: 1.5;
+}
+
+.no-bookings {
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.3);
+}
+
+.detail-entry {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.detail-entry:last-child { border-bottom: none; }
+
+.entry-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+
+.entry-service {
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 6px;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .cal-layout {
+    grid-template-columns: 1fr;
+  }
+  .cal-cell { min-height: 64px; }
+}
+
+@media (max-width: 560px) {
+  .cal-cell { min-height: 44px; padding: 6px 4px; }
+  .day-num { font-size: 11px; }
+  .booking-dot { width: 5px; height: 5px; bottom: 6px; left: 5px; }
+  .cal-day-labels span { font-size: 9px; padding: 4px 4px; }
+}
+
+
+.cal-cell.blocked          { opacity: 0.5; background: rgba(239,68,68,0.08); }
+.blocked-tag               { font-size: 9px; color: #f87171; text-align: center; }
+.blocked-note              { color: #f87171; font-size: 13px; margin-bottom: 12px; }
+.entry-footer              { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.entry-time                { color: rgba(255,255,255,0.45); }
+.entry-price               { font-size: 12px; color: var(--gold); }

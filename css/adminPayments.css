@@ -1,0 +1,372 @@
+/* =========================================
+   PAYMENTS PAGE
+   ========================================= */
+
+.payments-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.payments-total {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.45);
+}
+
+.payments-total span {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* =========================================
+   RECORD BUTTON
+   ========================================= */
+
+.record-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  border: none;
+  outline: none;
+
+  background: var(--gold);
+  color: #111;
+
+  padding: 12px 18px;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+.record-btn:hover {
+  background: var(--gold-light);
+}
+
+/* =========================================
+   TABLE
+   ========================================= */
+
+.payments-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.payments-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.payments-table thead {
+  background: rgba(255,255,255,0.015);
+}
+
+.payments-table th {
+  text-align: left;
+  padding: 18px 22px;
+
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+
+  color: rgba(255,255,255,0.4);
+}
+
+.payments-table td {
+  padding: 22px;
+
+  border-top: 1px solid rgba(255,255,255,0.05);
+
+  font-size: 13px;
+  color: rgba(255,255,255,0.85);
+}
+
+.amount {
+  color: var(--gold) !important;
+  font-weight: 500;
+}
+
+.method {
+  color: rgba(255,255,255,0.55);
+}
+
+.date {
+  color: rgba(255,255,255,0.45);
+}
+
+/* =========================================
+   STATUS BADGE
+   ========================================= */
+
+.payment-status {
+  display: inline-block;
+
+  background: rgba(25,130,75,0.18);
+  color: #45ff9a;
+
+  padding: 5px 10px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* =========================================
+   MODAL
+   ========================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0,0,0,0.72);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transition: var(--transition);
+
+  z-index: 999;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.payment-modal {
+  width: 100%;
+  max-width: 490px;
+
+  background: var(--dark2);
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  border-radius: 10px;
+
+  padding: 22px;
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 22px;
+}
+
+.modal-top h2 {
+  font-family: var(--font-disp);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.close-modal {
+  background: transparent;
+  border: none;
+
+  color: rgba(255,255,255,0.5);
+
+  font-size: 28px;
+
+  cursor: pointer;
+}
+
+#paymentForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* =========================================
+   INPUTS
+   ========================================= */
+
+#paymentForm input,
+#paymentForm select {
+  width: 100%;
+
+  background: var(--dark3);
+
+  border: 1px solid rgba(255,255,255,0.06);
+
+  color: var(--white);
+
+  padding: 14px 14px;
+
+  border-radius: 6px;
+
+  font-size: 13px;
+  font-family: inherit;
+
+  outline: none;
+
+  transition: var(--transition);
+}
+
+#paymentForm input:focus,
+#paymentForm select:focus {
+  border-color: var(--gold);
+}
+
+/* =========================================
+   SAVE BUTTON
+   ========================================= */
+
+.save-payment-btn {
+  margin-top: 8px;
+
+  border: none;
+
+  background: var(--gold);
+  color: #111;
+
+  padding: 14px;
+
+  border-radius: 6px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+.save-payment-btn:hover {
+  background: var(--gold-light);
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 768px) {
+
+  .payments-header {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .payments-table {
+    min-width: 700px;
+  }
+
+  .payments-card {
+    overflow-x: auto;
+  }
+
+  .payment-modal {
+    width: calc(100% - 24px);
+  }
+
+}
+
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.4);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: 20px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.filter-tab:hover { border-color: rgba(224,168,34,0.4); color: rgba(255,255,255,0.7); }
+.filter-tab.active { background: #e0a822; border-color: #e0a822; color: #0a0a0a; font-weight: 600; }
+
+.pay-btn {
+  background: transparent;
+  border: 1px solid rgba(224,168,34,0.4);
+  color: #e0a822;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.pay-btn:hover { background: #e0a822; color: #0a0a0a; }
+
+.pm-field { margin-bottom: 14px; }
+.pm-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.pm-input {
+  width: 100%;
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  border-radius: 0;
+}
+.pm-input:focus { border-color: rgba(224,168,34,0.4); }
+
+.pm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.pm-cancel {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.45);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.pm-cancel:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); }
+.pm-save {
+  background: #e0a822;
+  border: none;
+  color: #0a0a0a;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.pm-save:hover { opacity: 0.85; }
+.pm-save:disabled { opacity: 0.4; cursor: not-allowed; }

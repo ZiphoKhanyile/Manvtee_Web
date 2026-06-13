@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ManVtee Pictures</title>
+  <link rel="stylesheet" href="../css/home.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=Cormorant+Garamond:wght@300;400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <svg class="logo-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>ManVtee Pictures</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home" class="active">HOME</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="portfolio.html">PORTFOLIO</a></li>
+      <li><a href="services.html">SERVICES</a></li>
+      <li><a href="availability.html">AVAILABILITY</a></li>
+      <li><a href="book.html" class="nav-book">BOOK NOW</a></li>
+      <li><a href="contact.html">CONTACT</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <ul>
+      <li><a href="#home" onclick="closeMobile()">HOME</a></li>
+      <li><a href="about.html" onclick="closeMobile()">ABOUT</a></li>
+      <li><a href="portfolio.html" onclick="closeMobile()">PORTFOLIO</a></li>
+      <li><a href="services.html" onclick="closeMobile()">SERVICES</a></li>
+      <li><a href="availability.html" onclick="closeMobile()">AVAILABILITY</a></li>
+      <li><a href="book.html" onclick="closeMobile()">BOOK NOW</a></li>
+      <li><a href="contact.html" onclick="closeMobile()">CONTACT</a></li>
+    </ul>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <!-- Using a dark gradient overlay to simulate the dark forest/wedding photo -->
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">AWARD-WINNING PHOTOGRAPHY</p>
+      <h1 class="hero-title">Capturing Timeless<br>Moments</h1>
+      <p class="hero-subtitle">Luxury photography services for weddings, portraits, and special events.<br>Every frame tells your story.</p>
+      <div class="hero-buttons">
+        <a href="book.html" class="btn-primary">BOOK A SESSION</a>
+        <a href="portfolio.html" class="btn-secondary">VIEW PORTFOLIO</a>
+      </div>
+    </div>
+  </section>
+
+<!-- FEATURED PORTFOLIO -->
+  <section class="portfolio-section" id="portfolio">
+    <div class="section-header">
+      <p class="section-eyebrow">SELECTED WORK</p>
+      <h2 class="section-title">Featured Portfolio</h2>
+    </div>
+
+    <div class="portfolio-grid" id="featuredGrid">
+      <div class="grid-loading">Loading portfolio…</div>
+    </div>
+
+    <div class="view-all-wrap">
+      <a href="portfolio.html" class="view-all-link">View All Work &nbsp;→</a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="stars">★★★★★</div>
+    <h2 class="cta-title">Ready to Create Something Beautiful?</h2>
+    <p class="cta-sub">Let's discuss your vision and bring it to life through the art of photography.</p>
+    <a href="book.html" class="btn-primary">GET STARTED</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span>ManVtee Pictures</span>
+    </div>
+    <p class="footer-copy">&copy; 2026 All rights reserved</p>
+  </footer>
+
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../javascript/supabase.js"></script>
+  <script src="../javascript/home.js"></script>
+  <script src="../javascript/homeFeatured.js"></script>
+  <script src="../javascript/chatbot.js"></script>
+</body>
+</html>

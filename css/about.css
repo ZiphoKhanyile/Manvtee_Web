@@ -1,0 +1,184 @@
+/* =============================================
+   ManVtee Pictures — about.css
+   About page styles
+   ============================================= */
+
+/* ---------- Page Header ---------- */
+.page-header {
+  padding: 150px 40px 52px;
+  text-align: center;
+  background: var(--black);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.12;
+  margin-top: 14px;
+}
+
+/* ---------- About Section ---------- */
+.about-section {
+  background: var(--black);
+  padding: 20px 80px 80px;
+}
+
+.about-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 72px;
+  align-items: center;
+}
+
+/* ---------- Left: Image ---------- */
+.about-image {
+  width: 100%;
+  overflow: hidden;
+}
+
+.about-image img {
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+}
+
+.about-image:hover img {
+  transform: scale(1.03);
+}
+
+/* ---------- Right: Text ---------- */
+.about-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 60px; /* pushes text to lower half matching screenshot */
+}
+
+.about-subtitle {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.about-text p {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.85;
+}
+
+/* ---------- Stats Section ---------- */
+.stats-section {
+  background: var(--black);
+  padding: 20px 80px 100px;
+}
+
+.stats-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* ---------- Stat Card ---------- */
+.stat-card {
+  background: var(--dark2);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 36px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: rgba(224, 168, 34, 0.2);
+  transform: translateY(-3px);
+}
+
+.stat-icon {
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .about-section,
+  .stats-section {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .about-wrap {
+    gap: 48px;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-section {
+    padding: 20px 24px 60px;
+  }
+
+  .stats-section {
+    padding: 0 24px 80px;
+  }
+
+  .about-wrap {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .about-text {
+    padding-top: 0;
+  }
+
+  .about-image img {
+    height: 420px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header {
+    padding: 120px 24px 40px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 28px 16px 24px;
+  }
+}

@@ -1,0 +1,293 @@
+/* =============================================
+   ManVtee Pictures — admin.css
+   Shared admin layout: sidebar + main shell
+   Link this on EVERY admin page
+   ============================================= */
+
+:root {
+  --black:      #0a0a0a;
+  --dark:       #111111;
+  --dark2:      #161616;
+  --dark3:      #1c1c1c;
+  --gold:       #e0a822;
+  --gold-light: #f0bc3a;
+  --white:      #ffffff;
+  --grey:       #888888;
+  --grey-dim:   rgba(255,255,255,0.4);
+  --sidebar-w:  196px;
+  --font-body:  'Montserrat', sans-serif;
+  --font-disp:  'Playfair Display', Georgia, serif;
+  --transition: 0.28s cubic-bezier(0.4,0,0.2,1);
+  --confirmed:  #2d7a4f;
+  --pending:    #7a5e1a;
+  --completed:  #2c2c2c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Layout shell ---- */
+body {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* =============================================
+   SIDEBAR
+   ============================================= */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: #0e0e0e;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 0 0 24px;
+}
+
+/* Logo */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 12px;
+}
+
+/* Nav */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 4px 10px;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition);
+  cursor: pointer;
+}
+
+.nav-item svg {
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.85);
+}
+
+.nav-item:hover svg { opacity: 0.9; }
+
+.nav-item.active {
+  background: rgba(224,168,34,0.12);
+  color: var(--gold);
+}
+
+.nav-item.active svg { opacity: 1; color: var(--gold); }
+
+/* Back to site */
+.back-to-site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  font-size: 11px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  transition: color var(--transition);
+  margin-top: auto;
+}
+
+.back-to-site:hover { color: rgba(255,255,255,0.7); }
+
+/* =============================================
+   MAIN CONTENT AREA
+   ============================================= */
+.admin-main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  padding: 32px 36px 60px;
+  background: var(--black);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Top bar */
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.admin-page-title {
+  font-family: var(--font-disp);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--white);
+  letter-spacing: -0.01em;
+}
+
+/* =============================================
+   SHARED CARD
+   ============================================= */
+.admin-card {
+  background: var(--dark2);
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 24px 28px;
+}
+
+.card-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+/* =============================================
+   STAT CARDS
+   ============================================= */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--dark2);
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--transition);
+}
+
+.stat-card:hover { border-color: rgba(224,168,34,0.2); }
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--grey-dim);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.stat-card-top svg { color: var(--gold); }
+
+.stat-number {
+  font-family: var(--font-disp);
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--white);
+  line-height: 1;
+}
+
+/* =============================================
+   BADGES
+   ============================================= */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.badge-confirmed  { background: var(--confirmed);  color: #6effa8; }
+.badge-pending    { background: var(--pending);    color: #ffd060; }
+.badge-completed  { background: var(--completed);  color: rgba(255,255,255,0.45); }
+.badge-cancelled  { background: #4a1a1a;           color: #ff8a8a; }
+
+/* =============================================
+   BOOKINGS LIST (shared)
+   ============================================= */
+.bookings-list { display: flex; flex-direction: column; }
+
+.booking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  gap: 16px;
+}
+
+.booking-row:last-child { border-bottom: none; }
+
+.booking-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+
+.booking-meta {
+  font-size: 11px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.4);
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1024px) {
+  .stat-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo span,
+  .nav-item span,
+  .back-to-site span { display: none; }
+  .sidebar-logo { padding: 20px 18px; justify-content: center; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .back-to-site { justify-content: center; padding: 10px; }
+  .admin-main { margin-left: 60px; padding: 24px 20px 48px; }
+  .stat-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .stat-cards { grid-template-columns: 1fr 1fr; }
+  .admin-main { padding: 20px 14px 40px; }
+}

@@ -1,0 +1,15 @@
+/* =============================================
+   ManVtee Pictures — admin-dashboard.css
+   Dashboard page-specific styles
+   ============================================= */
+
+/* Chart card */
+.chart-card {
+  padding-bottom: 28px;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
