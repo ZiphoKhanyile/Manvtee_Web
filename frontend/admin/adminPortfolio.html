@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendar — ManVtee Admin</title>
+  <title>Portfolio — ManVtee Admin</title>
   <link rel="stylesheet" href="../css/admin.css" />
-  <link rel="stylesheet" href="../css/adminCalender.css" />
+  <link rel="stylesheet" href="../css/adminPortfolio.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
+
 <body>
 
   <!-- SIDEBAR -->
@@ -58,8 +59,11 @@
         Services
       </a>
     </nav>
-    <a href="../frontend/index.html" class="back-to-site">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+
+    <a href="../index.html" class="back-to-site">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
       Back to site
     </a>
   </aside>
@@ -67,44 +71,86 @@
   <!-- MAIN -->
   <main class="admin-main">
 
-    <div class="admin-topbar">
-      <h1 class="admin-page-title">Calendar</h1>
+    <div class="portfolio-topbar">
+      <h1 class="admin-page-title">Portfolio Manager</h1>
+      <button class="add-photo-btn" id="openModalBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Photo
+      </button>
     </div>
 
-    <div class="cal-layout">
-
-      <!-- LEFT: calendar grid -->
-      <div class="admin-card cal-card">
-
-        <div class="cal-header">
-          <button class="cal-nav" id="prevMonth">&#8249;</button>
-          <h2 class="cal-title" id="calTitle">May 2026</h2>
-          <button class="cal-nav" id="nextMonth">&#8250;</button>
-        </div>
-
-        <div class="cal-day-labels">
-          <span>Sun</span><span>Mon</span><span>Tue</span>
-          <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-        </div>
-
-        <div class="cal-grid" id="calGrid"></div>
-
-      </div>
-
-      <!-- RIGHT: day detail panel -->
-      <div class="admin-card detail-card" id="detailPanel">
-        <p class="detail-date" id="detailDate">—</p>
-        <div class="detail-bookings" id="detailBookings">
-          <p class="no-bookings">No bookings</p>
-        </div>
-      </div>
-
-    </div>
+    <!-- GRID (categories rendered here) -->
+    <div class="portfolio-grid" id="portfolioGrid"></div>
 
   </main>
 
+  <!-- ADD PHOTO MODAL -->
+  <div class="modal-overlay" id="portfolioModal">
+    <div class="portfolio-modal">
+      <div class="modal-top">
+        <h2>Add Portfolio Item</h2>
+        <button class="close-modal" id="closeModalBtn">×</button>
+      </div>
+
+      <form id="portfolioForm">
+        <input id="titleInput" type="text" placeholder="Title" required />
+
+        <select id="catSelect" required>
+          <option value="wedding">Wedding</option>
+          <option value="portrait">Portrait</option>
+          <option value="family">Family</option>
+          <option value="event">Event</option>
+          <option value="maternity">Maternity</option>
+          <option value="commercial">Commercial</option>
+        </select>
+
+        <div class="upload-group">
+          <label>Upload Image</label>
+          <input id="fileInput" type="file" accept="image/*" required />
+          <img id="imagePreview" src="" alt="Preview" style="display:none;width:100%;border-radius:6px;margin-top:8px;max-height:200px;object-fit:cover;" />
+        </div>
+
+        <div class="featured-toggle">
+          <div class="toggle-switch" id="toggleSwitch"></div>
+          <span>Featured</span>
+        </div>
+
+        <button type="submit" class="submit-btn">Add to Portfolio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="modal-overlay" id="lightbox">
+    <div class="lightbox-box">
+      <div class="lightbox-topbar">
+        <div class="lightbox-meta">
+          <span id="lbTitle" class="lb-title"></span>
+          <span id="lbCategory" class="lb-cat"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="lbCounter" class="lb-counter"></span>
+          <button class="close-modal" id="lbClose">×</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <button class="lb-nav" id="lbPrev">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <img id="lbImage" src="" alt="" class="lb-image" />
+        <button class="lb-nav" id="lbNext">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../javascript/supabase.js"></script>
-<script src="../javascript/adminCalender.js"></script>
+  <script src="../javascript/supabase.js"></script>
+  <script src="../javascript/adminPortfolio.js"></script>
+
 </body>
 </html>

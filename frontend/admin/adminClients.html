@@ -3,15 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — ManVtee Admin</title>
+  <title>Clients — ManVtee Admin</title>
   <link rel="stylesheet" href="../css/admin.css" />
-  <link rel="stylesheet" href="../css/adminPortfolio.css" />
+  <link rel="stylesheet" href="../css/adminClients.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
-
 <body>
-
-  <!-- SIDEBAR -->
+<!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -59,11 +57,8 @@
         Services
       </a>
     </nav>
-
-    <a href="../frontend/index.html" class="back-to-site">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
+    <a href="../index.html" class="back-to-site">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       Back to site
     </a>
   </aside>
@@ -71,86 +66,57 @@
   <!-- MAIN -->
   <main class="admin-main">
 
-    <div class="portfolio-topbar">
-      <h1 class="admin-page-title">Portfolio Manager</h1>
-      <button class="add-photo-btn" id="openModalBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        Add Photo
+    <div class="admin-topbar">
+      <h1 class="admin-page-title">Clients</h1>
+      <button class="btn-add-client" id="openModalBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Client
       </button>
     </div>
 
-    <!-- GRID (categories rendered here) -->
-    <div class="portfolio-grid" id="portfolioGrid"></div>
+  <!-- SEARCH + FILTERS -->
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="clientSearch" placeholder="Search clients..." />
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="this-week">This Week</button>
+      <button class="filter-tab" data-filter="this-month">This Month</button>
+      <button class="filter-tab" data-filter="Website">Website</button>
+      <button class="filter-tab" data-filter="Referral">Referral</button>
+      <button class="filter-tab" data-filter="Social Media">Social Media</button>
+      <button class="filter-tab" data-filter="Walk-in">Walk-in</button>
+      <button class="filter-tab" data-filter="Other">Other</button>
+    </div>
+
+    <!-- CLIENTS LIST -->
+    <div class="admin-card clients-card">
+      <p class="clients-subtitle" id="clientsSubtitle"></p>
+      <div class="clients-list" id="clientsList"></div>
+    </div>
 
   </main>
 
-  <!-- ADD PHOTO MODAL -->
-  <div class="modal-overlay" id="portfolioModal">
-    <div class="portfolio-modal">
-      <div class="modal-top">
-        <h2>Add Portfolio Item</h2>
-        <button class="close-modal" id="closeModalBtn">×</button>
+  <!-- ADD CLIENT MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">New Client</h3>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
       </div>
-
-      <form id="portfolioForm">
-        <input id="titleInput" type="text" placeholder="Title" required />
-
-        <select id="catSelect" required>
-          <option value="wedding">Wedding</option>
-          <option value="portrait">Portrait</option>
-          <option value="family">Family</option>
-          <option value="event">Event</option>
-          <option value="maternity">Maternity</option>
-          <option value="commercial">Commercial</option>
-        </select>
-
-        <div class="upload-group">
-          <label>Upload Image</label>
-          <input id="fileInput" type="file" accept="image/*" required />
-          <img id="imagePreview" src="" alt="Preview" style="display:none;width:100%;border-radius:6px;margin-top:8px;max-height:200px;object-fit:cover;" />
-        </div>
-
-        <div class="featured-toggle">
-          <div class="toggle-switch" id="toggleSwitch"></div>
-          <span>Featured</span>
-        </div>
-
-        <button type="submit" class="submit-btn">Add to Portfolio</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- LIGHTBOX -->
-  <div class="modal-overlay" id="lightbox">
-    <div class="lightbox-box">
-      <div class="lightbox-topbar">
-        <div class="lightbox-meta">
-          <span id="lbTitle" class="lb-title"></span>
-          <span id="lbCategory" class="lb-cat"></span>
-        </div>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span id="lbCounter" class="lb-counter"></span>
-          <button class="close-modal" id="lbClose">×</button>
-        </div>
-      </div>
-      <div class="lightbox-stage">
-        <button class="lb-nav" id="lbPrev">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <img id="lbImage" src="" alt="" class="lb-image" />
-        <button class="lb-nav" id="lbNext">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
+      <div class="modal-body">
+        <input type="text"  class="modal-input" id="newName"  placeholder="Name" />
+        <input type="email" class="modal-input" id="newEmail" placeholder="Email" />
+        <input type="tel"   class="modal-input" id="newPhone" placeholder="Phone" />
+        <button class="btn-save" id="saveClientBtn">Save</button>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../javascript/supabase.js"></script>
-  <script src="../javascript/adminPortfolio.js"></script>
-
+  <script src="../javascript/adminClients.js"></script>
 </body>
 </html>

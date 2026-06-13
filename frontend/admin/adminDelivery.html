@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clients — ManVtee Admin</title>
+  <title>Delivery — ManVtee Admin</title>
   <link rel="stylesheet" href="../css/admin.css" />
-  <link rel="stylesheet" href="../css/adminClients.css" />
+  <link rel="stylesheet" href="../css/adminDelivery.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
-<!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
     <div class="sidebar-logo">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
         <circle cx="12" cy="13" r="4"/>
       </svg>
-      <span>Lumière</span>
+      <span>ManVtee</span>
     </div>
-
     <nav class="sidebar-nav">
       <a href="adminDashboard.html" class="nav-item">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -48,7 +48,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Portfolio
       </a>
-      <a href="adminDelivery.html" class="nav-item">
+      <a href="adminDelivery.html" class="nav-item active">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         Delivery
       </a>
@@ -57,7 +57,7 @@
         Services
       </a>
     </nav>
-    <a href="../frontend/index.html" class="back-to-site">
+    <a href="../index.html" class="back-to-site">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       Back to site
     </a>
@@ -67,56 +67,80 @@
   <main class="admin-main">
 
     <div class="admin-topbar">
-      <h1 class="admin-page-title">Clients</h1>
-      <button class="btn-add-client" id="openModalBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Client
+      <h1 class="admin-page-title">Client Delivery</h1>
+      <button class="new-delivery-btn" id="openModalBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Delivery
       </button>
     </div>
 
-  <!-- SEARCH + FILTERS -->
-    <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" class="search-input" id="clientSearch" placeholder="Search clients..." />
-    </div>
+    <!-- Filter tabs -->
+    <div class="delivery-filters">
+  <div class="filter-select-wrap">
+    <select id="statusFilter">
+      <option value="all">All Statuses</option>
+      <option value="processing">Processing</option>
+      <option value="ready">Ready</option>
+      <option value="delivered">Delivered</option>
+    </select>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
 
-    <div class="filter-bar" id="filterBar">
-      <button class="filter-tab active" data-filter="all">All</button>
-      <button class="filter-tab" data-filter="this-week">This Week</button>
-      <button class="filter-tab" data-filter="this-month">This Month</button>
-      <button class="filter-tab" data-filter="Website">Website</button>
-      <button class="filter-tab" data-filter="Referral">Referral</button>
-      <button class="filter-tab" data-filter="Social Media">Social Media</button>
-      <button class="filter-tab" data-filter="Walk-in">Walk-in</button>
-      <button class="filter-tab" data-filter="Other">Other</button>
-    </div>
+  <div class="filter-select-wrap">
+    <select id="periodFilter">
+      <option value="all">All Time</option>
+      <option value="day">Today</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+      <option value="year">This Year</option>
+    </select>
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</div>
 
-    <!-- CLIENTS LIST -->
-    <div class="admin-card clients-card">
-      <p class="clients-subtitle" id="clientsSubtitle"></p>
-      <div class="clients-list" id="clientsList"></div>
+
+    <!-- Delivery list -->
+    <div class="delivery-list" id="deliveryList">
+      <p class="loading-msg">Loading deliveries…</p>
     </div>
 
   </main>
 
-  <!-- ADD CLIENT MODAL -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">New Client</h3>
-        <button class="modal-close" id="closeModalBtn">&times;</button>
+  <!-- CREATE DELIVERY MODAL -->
+  <div class="modal-overlay" id="deliveryModal">
+    <div class="delivery-modal">
+      <div class="modal-top">
+        <h2>Create Delivery</h2>
+        <button class="close-modal" id="closeModalBtn">×</button>
       </div>
-      <div class="modal-body">
-        <input type="text"  class="modal-input" id="newName"  placeholder="Name" />
-        <input type="email" class="modal-input" id="newEmail" placeholder="Email" />
-        <input type="tel"   class="modal-input" id="newPhone" placeholder="Phone" />
-        <button class="btn-save" id="saveClientBtn">Save</button>
-      </div>
+
+      <form id="deliveryForm">
+        <div class="form-group">
+          <select id="bookingSelect" required>
+            <option value="" disabled selected>Select completed booking</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <input id="galleryUrl" type="url" placeholder="Gallery URL (e.g. Dropbox / WeTransfer link)" required />
+        </div>
+
+        <div class="form-group">
+          <input id="galleryPassword" type="text" placeholder="Gallery password (optional)" />
+        </div>
+
+        <div class="form-group">
+          <input id="expiresAt" type="date" readonly style="opacity:0.5;cursor:not-allowed;" />
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Create Delivery</button>
+      </form>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../javascript/supabase.js"></script>
-  <script src="../javascript/adminClients.js"></script>
+  <script src="../javascript/adminDelivery.js"></script>
+
 </body>
 </html>

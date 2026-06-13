@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Services — Lumière Admin</title>
+  <title>Calendar — ManVtee Admin</title>
   <link rel="stylesheet" href="../css/admin.css" />
-  <link rel="stylesheet" href="../css/adminServices.css" />
+  <link rel="stylesheet" href="../css/adminCalender.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
@@ -58,8 +58,7 @@
         Services
       </a>
     </nav>
-
-    <a href="../frontend/index.html" class="back-to-site">
+    <a href="../index.html" class="back-to-site">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       Back to site
     </a>
@@ -68,79 +67,44 @@
   <!-- MAIN -->
   <main class="admin-main">
 
-    <div class="admin-topbar services-topbar">
-      <div>
-        <h1 class="admin-page-title">Services</h1>
-        <p class="services-subtitle" id="servicesSubtitle">6 active · 6 total</p>
-      </div>
-      <button class="add-service-btn" id="openModalBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Service
-      </button>
+    <div class="admin-topbar">
+      <h1 class="admin-page-title">Calendar</h1>
     </div>
 
-    <!-- SERVICES LIST -->
-    <div class="services-list" id="servicesList"></div>
+    <div class="cal-layout">
+
+      <!-- LEFT: calendar grid -->
+      <div class="admin-card cal-card">
+
+        <div class="cal-header">
+          <button class="cal-nav" id="prevMonth">&#8249;</button>
+          <h2 class="cal-title" id="calTitle">May 2026</h2>
+          <button class="cal-nav" id="nextMonth">&#8250;</button>
+        </div>
+
+        <div class="cal-day-labels">
+          <span>Sun</span><span>Mon</span><span>Tue</span>
+          <span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+
+      </div>
+
+      <!-- RIGHT: day detail panel -->
+      <div class="admin-card detail-card" id="detailPanel">
+        <p class="detail-date" id="detailDate">—</p>
+        <div class="detail-bookings" id="detailBookings">
+          <p class="no-bookings">No bookings</p>
+        </div>
+      </div>
+
+    </div>
 
   </main>
 
-  <!-- MODAL OVERLAY -->
-  <div class="modal-overlay" id="serviceModal">
-    <div class="service-modal">
-
-      <div class="modal-top">
-        <h2 id="modalTitle">New Service</h2>
-        <button class="close-modal" id="closeModalBtn">&times;</button>
-      </div>
-
-      <form id="serviceForm" novalidate>
-        <input type="hidden" id="editIndex" value="-1" />
-
-        <input
-          type="text"
-          id="serviceTitle"
-          class="form-input"
-          placeholder="Service title *"
-          required
-        />
-
-        <div class="form-row">
-          <select id="serviceCategory" class="form-input">
-            <option value="wedding">Wedding</option>
-            <option value="portrait">Portrait</option>
-            <option value="event">Event</option>
-            <option value="commercial">Commercial</option>
-            <option value="maternity">Maternity</option>
-            <option value="family">Family</option>
-            <option value="other">Other</option>
-          </select>
-          <input type="number" id="servicePrice" class="form-input" placeholder="Price (R)" min="0" />
-        </div>
-
-        <input type="number" id="serviceDuration" class="form-input" placeholder="Duration (hours)" min="0" step="0.5" />
-
-        <textarea id="serviceDescription" class="form-input form-textarea" placeholder="Description"></textarea>
-
-        <textarea id="serviceIncludes" class="form-input form-textarea form-textarea--sm" placeholder="Includes (comma-separated, e.g. Online gallery, Print rights)"></textarea>
-
-        <div class="upload-group">
-          <label for="serviceCover">Cover Image</label>
-          <input type="file" id="serviceCover" class="form-input" accept="image/*" />
-        </div>
-
-        <div class="active-toggle">
-          <div class="toggle-switch active" id="activeToggle"></div>
-          <span>Active (visible on website)</span>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">Create Service</button>
-      </form>
-
-    </div>
-  </div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../javascript/supabase.js"></script>
-  <script src="../javascript/adminServices.js"></script>
+<script src="../javascript/supabase.js"></script>
+<script src="../javascript/adminCalender.js"></script>
 </body>
 </html>

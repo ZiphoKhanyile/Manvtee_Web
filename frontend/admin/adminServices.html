@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delivery — ManVtee Admin</title>
+  <title>Services — Lumière Admin</title>
   <link rel="stylesheet" href="../css/admin.css" />
-  <link rel="stylesheet" href="../css/adminDelivery.css" />
+  <link rel="stylesheet" href="../css/adminServices.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
 
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
         <circle cx="12" cy="13" r="4"/>
       </svg>
-      <span>ManVtee</span>
+      <span>Lumière</span>
     </div>
+
     <nav class="sidebar-nav">
       <a href="adminDashboard.html" class="nav-item">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
@@ -48,12 +49,17 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Portfolio
       </a>
-      <a href="adminDelivery.html" class="nav-item active">
+      <a href="adminDelivery.html" class="nav-item">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         Delivery
       </a>
+      <a href="adminServices.html" class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Services
+      </a>
     </nav>
-    <a href="../frontend/index.html" class="back-to-site">
+
+    <a href="../index.html" class="back-to-site">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       Back to site
     </a>
@@ -62,81 +68,79 @@
   <!-- MAIN -->
   <main class="admin-main">
 
-    <div class="admin-topbar">
-      <h1 class="admin-page-title">Client Delivery</h1>
-      <button class="new-delivery-btn" id="openModalBtn">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Delivery
+    <div class="admin-topbar services-topbar">
+      <div>
+        <h1 class="admin-page-title">Services</h1>
+        <p class="services-subtitle" id="servicesSubtitle">6 active · 6 total</p>
+      </div>
+      <button class="add-service-btn" id="openModalBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Service
       </button>
     </div>
 
-    <!-- Filter tabs -->
-    <div class="delivery-filters">
-  <div class="filter-select-wrap">
-    <select id="statusFilter">
-      <option value="all">All Statuses</option>
-      <option value="processing">Processing</option>
-      <option value="ready">Ready</option>
-      <option value="delivered">Delivered</option>
-    </select>
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-
-  <div class="filter-select-wrap">
-    <select id="periodFilter">
-      <option value="all">All Time</option>
-      <option value="day">Today</option>
-      <option value="week">This Week</option>
-      <option value="month">This Month</option>
-      <option value="year">This Year</option>
-    </select>
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-</div>
-
-
-    <!-- Delivery list -->
-    <div class="delivery-list" id="deliveryList">
-      <p class="loading-msg">Loading deliveries…</p>
-    </div>
+    <!-- SERVICES LIST -->
+    <div class="services-list" id="servicesList"></div>
 
   </main>
 
-  <!-- CREATE DELIVERY MODAL -->
-  <div class="modal-overlay" id="deliveryModal">
-    <div class="delivery-modal">
+  <!-- MODAL OVERLAY -->
+  <div class="modal-overlay" id="serviceModal">
+    <div class="service-modal">
+
       <div class="modal-top">
-        <h2>Create Delivery</h2>
-        <button class="close-modal" id="closeModalBtn">×</button>
+        <h2 id="modalTitle">New Service</h2>
+        <button class="close-modal" id="closeModalBtn">&times;</button>
       </div>
 
-      <form id="deliveryForm">
-        <div class="form-group">
-          <select id="bookingSelect" required>
-            <option value="" disabled selected>Select completed booking</option>
+      <form id="serviceForm" novalidate>
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <input
+          type="text"
+          id="serviceTitle"
+          class="form-input"
+          placeholder="Service title *"
+          required
+        />
+
+        <div class="form-row">
+          <select id="serviceCategory" class="form-input">
+            <option value="wedding">Wedding</option>
+            <option value="portrait">Portrait</option>
+            <option value="event">Event</option>
+            <option value="commercial">Commercial</option>
+            <option value="maternity">Maternity</option>
+            <option value="family">Family</option>
+            <option value="other">Other</option>
           </select>
+          <input type="number" id="servicePrice" class="form-input" placeholder="Price (R)" min="0" />
         </div>
 
-        <div class="form-group">
-          <input id="galleryUrl" type="url" placeholder="Gallery URL (e.g. Dropbox / WeTransfer link)" required />
+        <input type="number" id="serviceDuration" class="form-input" placeholder="Duration (hours)" min="0" step="0.5" />
+
+        <textarea id="serviceDescription" class="form-input form-textarea" placeholder="Description"></textarea>
+
+        <textarea id="serviceIncludes" class="form-input form-textarea form-textarea--sm" placeholder="Includes (comma-separated, e.g. Online gallery, Print rights)"></textarea>
+
+        <div class="upload-group">
+          <label for="serviceCover">Cover Image</label>
+          <input type="file" id="serviceCover" class="form-input" accept="image/*" />
         </div>
 
-        <div class="form-group">
-          <input id="galleryPassword" type="text" placeholder="Gallery password (optional)" />
+        <div class="active-toggle">
+          <div class="toggle-switch active" id="activeToggle"></div>
+          <span>Active (visible on website)</span>
         </div>
 
-        <div class="form-group">
-          <input id="expiresAt" type="date" readonly style="opacity:0.5;cursor:not-allowed;" />
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">Create Delivery</button>
+        <button type="submit" class="submit-btn" id="submitBtn">Create Service</button>
       </form>
+
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../javascript/supabase.js"></script>
-  <script src="../javascript/adminDelivery.js"></script>
-
+  <script src="../javascript/adminServices.js"></script>
 </body>
 </html>
