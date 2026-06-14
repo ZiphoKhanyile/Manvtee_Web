@@ -275,17 +275,7 @@ body {
   .stat-cards { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 768px) {
-  .sidebar { width: 60px; }
-  .sidebar-logo span,
-  .nav-item span,
-  .back-to-site span { display: none; }
-  .sidebar-logo { padding: 20px 18px; justify-content: center; }
-  .nav-item { justify-content: center; padding: 12px; }
-  .back-to-site { justify-content: center; padding: 10px; }
-  .admin-main { margin-left: 60px; padding: 24px 20px 48px; }
-  .stat-cards { grid-template-columns: repeat(2, 1fr); }
-}
+
 
 @media (max-width: 480px) {
   .stat-cards { grid-template-columns: 1fr 1fr; }
