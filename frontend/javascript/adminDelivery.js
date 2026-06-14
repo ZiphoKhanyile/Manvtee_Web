@@ -68,8 +68,22 @@ async function loadCompletedBookings() {
 
   if (!error && data) bookingsCache = data;
 
+  /* Filter out bookings that already have a delivery */
+  const usedBookingIds = new Set(deliveries.map(d => d.booking_id));
+  const available = bookingsCache.filter(b => !usedBookingIds.has(b.id));
+
   const sel = document.getElementById('bookingSelect');
-  bookingsCache.forEach(b => {
+  sel.innerHTML = '<option value="" disabled selected>Select completed booking</option>';
+
+  if (available.length === 0) {
+    const opt = document.createElement('option');
+    opt.disabled = true;
+    opt.textContent = 'All completed bookings have deliveries';
+    sel.appendChild(opt);
+    return;
+  }
+
+  available.forEach(b => {
     const opt = document.createElement('option');
     opt.value       = b.id;
     opt.textContent = `${b.client_name} — ${b.service_name} (${b.session_date})`;
@@ -90,7 +104,7 @@ function renderList() {
   }
 
   deliveries.forEach(d => renderCard(d));
-  applyFilter(currentFilter);
+  applyFilters();
 }
 
 function renderCard(d) {
@@ -150,9 +164,17 @@ function renderCard(d) {
   `;
 
   /* Status change */
-  card.querySelector('.status-select').addEventListener('change', async (e) => {
-    await updateStatus(d.id, e.target.value, card);
-  });
+ const statusSelect = card.querySelector('.status-select');
+
+  if (d.status === 'delivered') {
+    statusSelect.disabled = true;
+    statusSelect.style.opacity = '0.4';
+    statusSelect.style.cursor  = 'not-allowed';
+  } else {
+    statusSelect.addEventListener('change', async (e) => {
+      await updateStatus(d.id, e.target.value, card);
+    });
+  }
 
   /* Delete */
   card.querySelector('.delete-btn').addEventListener('click', () => deleteDelivery(d.id, card));
@@ -164,6 +186,100 @@ function renderCard(d) {
 //  UPDATE STATUS
 // =============================================
 async function updateStatus(id, newStatus, card) {
+  const delivery = deliveries.find(d => d.id === id);
+
+  /* Block any change if already delivered */
+  if (delivery && delivery.status === 'delivered') {
+    showToast('This gallery has already been delivered and cannot be changed.', 'error');
+    /* Reset the dropdown back to delivered */
+    card.querySelector('.status-select').value = 'delivered';
+    return;
+  }
+
+  /* Show confirmation modal if marking as delivered */
+  if (newStatus === 'delivered') {
+    showDeliveryConfirm(id, newStatus, card);
+    return;
+  }
+
+  await commitStatusUpdate(id, newStatus, card);
+}
+
+/* =============================================
+   DELIVERY CONFIRMATION MODAL
+   ============================================= */
+function showDeliveryConfirm(id, newStatus, card) {
+  const delivery = deliveries.find(d => d.id === id);
+
+  /* Build modal */
+  const overlay = document.createElement('div');
+  overlay.id = 'confirmOverlay';
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:rgba(0,0,0,.75);
+    z-index:99999;display:flex;align-items:center;justify-content:center;
+    animation:mvtFadeIn .2s ease;
+  `;
+
+  overlay.innerHTML = `
+    <div style="
+      background:#161616;border:1px solid rgba(224,168,34,.2);
+      width:100%;max-width:420px;padding:32px;position:relative;
+      font-family:'Montserrat',sans-serif;
+    ">
+      <h3 style="color:#fff;font-size:15px;font-weight:600;margin:0 0 8px;letter-spacing:.04em;">
+        Confirm Delivery
+      </h3>
+      <p style="color:rgba(255,255,255,.5);font-size:12.5px;line-height:1.7;margin:0 0 6px;">
+        You are about to mark this gallery as <strong style="color:#e0a822;">Delivered</strong>:
+      </p>
+      <p style="color:rgba(255,255,255,.75);font-size:13px;margin:0 0 20px;">
+        ${delivery ? `<strong>${delivery.client_name}</strong> — ${delivery.bookings?.service_name || ''}` : ''}
+      </p>
+      <p style="color:rgba(255,100,100,.7);font-size:11.5px;margin:0 0 24px;line-height:1.6;">
+        ⚠ This action cannot be undone. Once delivered, the status is locked and an email will be sent to the client.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="confirmCancel" style="
+          background:transparent;border:1px solid rgba(255,255,255,.12);
+          color:rgba(255,255,255,.45);font-family:'Montserrat',sans-serif;
+          font-size:11px;letter-spacing:.08em;padding:10px 20px;cursor:pointer;
+        ">Cancel</button>
+        <button id="confirmDeliver" style="
+          background:#e0a822;border:none;color:#0a0a0a;
+          font-family:'Montserrat',sans-serif;font-size:11px;
+          font-weight:700;letter-spacing:.12em;padding:10px 24px;cursor:pointer;
+        ">Yes, Mark as Delivered</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  /* Cancel — reset dropdown */
+  overlay.querySelector('#confirmCancel').addEventListener('click', () => {
+    card.querySelector('.status-select').value = delivery?.status || 'ready';
+    overlay.remove();
+  });
+
+  /* Clicking outside — reset dropdown */
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      card.querySelector('.status-select').value = delivery?.status || 'ready';
+      overlay.remove();
+    }
+  });
+
+  /* Confirm */
+  overlay.querySelector('#confirmDeliver').addEventListener('click', async () => {
+    overlay.remove();
+    await commitStatusUpdate(id, newStatus, card);
+  });
+}
+
+/* =============================================
+   COMMIT STATUS UPDATE TO SUPABASE
+   ============================================= */
+async function commitStatusUpdate(id, newStatus, card) {
   const isSent = newStatus === 'delivered';
   const sentAt = isSent ? new Date().toISOString() : null;
 
@@ -174,39 +290,30 @@ async function updateStatus(id, newStatus, card) {
 
   if (error) { showToast('Update failed: ' + error.message, 'error'); return; }
 
-  // Send email when marked as Delivered
+  /* Send email when marked as Delivered */
   if (isSent) {
     const delivery = deliveries.find(d => d.id === id);
     const email    = delivery?.bookings?.client_email;
 
     if (email) {
       showToast('Sending email…');
-      const { data: { session } } = await db.auth.getSession();
-
-      const res = await fetch(
-        `${window.SUPABASE_URL}/functions/v1/send-delivery-email`,
-        {
-          method:  'POST',
-          headers: {
-            'Content-Type':  'application/json',
-            'Authorization': `Bearer ${session?.access_token}`,
-          },
-          body: JSON.stringify({
-            client_name:  delivery.client_name,
-            client_email: email,
+      try {
+        await emailjs.send(
+          window.EMAILJS_SERVICE_ID,
+          window.EMAILJS_DELIVERY_TEMPLATE_ID,
+          {
+            to_name:      delivery.client_name,
+            to_email:     email,
             service_name: delivery.bookings?.service_name || 'your session',
             gallery_url:  delivery.gallery_url,
-            password:     delivery.password  || null,
-            expires_at:   delivery.expires_at || null,
-          }),
-        }
-      );
-
-      const result = await res.json();
-      if (!res.ok) {
-        showToast('Email failed: ' + (result.error?.message || 'unknown error'), 'error');
-      } else {
+            password:     delivery.password  || 'No password set',
+            expires_at:   delivery.expires_at || 'No expiry',
+          }
+        );
         showToast('Gallery emailed to client ✓');
+      } catch (err) {
+        console.error('EmailJS error:', err);
+        showToast('Email failed — check EmailJS config.', 'error');
       }
     } else {
       showToast('Status updated (no email on file for this client).');
@@ -215,23 +322,44 @@ async function updateStatus(id, newStatus, card) {
     showToast('Status updated.');
   }
 
-  // Update local state + DOM
+  /* Update local state + DOM */
   const item = deliveries.find(d => d.id === id);
   if (item) item.status = newStatus;
   card.dataset.status = newStatus;
   card.querySelector('.delivery-status-label').className = `delivery-status-label status-${newStatus}`;
   card.querySelector('.delivery-status-label').textContent = capitalise(newStatus);
-  applyFilter(currentFilter);
+
+  /* Lock the dropdown if delivered */
+  if (isSent) {
+    const select = card.querySelector('.status-select');
+    select.value    = 'delivered';
+    select.disabled = true;
+    select.style.opacity = '0.4';
+    select.style.cursor  = 'not-allowed';
+  }
+
+  applyFilters();
 }
 
 // =============================================
 //  DELETE
 // =============================================
 async function deleteDelivery(id, card) {
+  const delivery = deliveries.find(d => d.id === id);
+
+  if (delivery && delivery.status === 'delivered') {
+    showToast('Cannot delete a delivered gallery.', 'error');
+    return;
+  }
+
   if (!confirm('Delete this delivery record?')) return;
 
   const { error } = await db.from('deliveries').delete().eq('id', id);
-  if (error) { showToast('Delete failed: ' + error.message, 'error'); return; }
+  if (error) { 
+    console.error('Delete error:', error);
+    showToast('Delete failed: ' + error.message, 'error'); 
+    return; 
+  }
 
   deliveries = deliveries.filter(d => d.id !== id);
   card.remove();
@@ -363,9 +491,21 @@ async function handleCreate(form, modal) {
   if (empty) empty.remove();
 
   renderCard(newItem);
-  applyFilter(currentFilter);
+  applyFilters();
   closeModal(modal, form);
   showToast('Delivery created!');
+
+  /* Remove the just-created booking from the dropdown */
+  const sel = document.getElementById('bookingSelect');
+  const usedOpt = sel.querySelector(`option[value="${bookingId}"]`);
+  if (usedOpt) usedOpt.remove();
+
+  if (sel.options.length <= 1) {
+    const opt = document.createElement('option');
+    opt.disabled = true;
+    opt.textContent = 'All completed bookings have deliveries';
+    sel.appendChild(opt);
+  }
 }
 
 // =============================================
@@ -391,4 +531,11 @@ function capitalise(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 function escHtml(s)     { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ---- GO ----
+async function init() {
+  await loadDeliveries();
+  await loadCompletedBookings();
+  bindModal();
+  bindFilters();
+}
+
 init();

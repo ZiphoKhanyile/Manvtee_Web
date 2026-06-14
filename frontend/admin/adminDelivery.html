@@ -138,9 +138,16 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="../javascript/supabase.js"></script>
+  <script>
+     window.EMAILJS_SERVICE_ID  = 'service_5q141ed';   // e.g. 'service_abc123'
+    window.EMAILJS_TEMPLATE_ID = 'template_c057osr';  // e.g. 'template_xyz789'
+    window.EMAILJS_DELIVERY_TEMPLATE_ID = 'template_c057osr';
+    emailjs.init({ publicKey: 'xDufL5_MfJxOqA_bF' });    // e.g. 'AbCdEfGhIjKlMnOp'
+  </script>
+    <script src="../javascript/adminAuth.js"></script>
   <script src="../javascript/adminDelivery.js"></script>
-
 </body>
 </html>

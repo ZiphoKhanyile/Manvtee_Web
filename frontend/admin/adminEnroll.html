@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Face Enrolment — ManVtee Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0a;
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .enroll-card {
+      background: #111;
+      border: 1px solid rgba(224,168,34,0.15);
+      width: 100%;
+      max-width: 440px;
+      padding: 48px 40px 40px;
+      text-align: center;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .field { margin-bottom: 14px; text-align: left; }
+    .field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      padding: 11px 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: rgba(224,168,34,0.4); }
+    video {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin: 16px 0;
+      display: none;
+    }
+    .status {
+      font-size: 12px;
+      color: #e0a822;
+      letter-spacing: 0.06em;
+      min-height: 20px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      width: 100%;
+      background: #e0a822;
+      border: none;
+      color: #0a0a0a;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-bottom: 10px;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .back {
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: color 0.2s;
+    }
+    .back:hover { color: #e0a822; }
+  </style>
+</head>
+<body>
+  <div class="enroll-card">
+    <h2>Face ID Enrolment</h2>
+    <p class="sub">One-time setup — do this once only</p>
+
+    <div class="field">
+      <label>Admin Email</label>
+      <input type="email" id="enrollEmail" placeholder="your@email.com" />
+    </div>
+    <div class="field">
+      <label>Admin Password</label>
+      <input type="password" id="enrollPassword" placeholder="••••••••" />
+    </div>
+
+    <video id="enrollVideo" autoplay muted playsinline></video>
+    <p class="status" id="enrollStatus">Enter your credentials then click Start Camera.</p>
+
+    <button class="btn" id="startCamBtn">Start Camera</button>
+    <button class="btn" id="captureBtn" disabled>Capture My Face</button>
+    <br/>
+    <a href="adminLogin.html" class="back">← Back to Login</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../javascript/supabase.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="../javascript/adminEnroll.js"></script>
+</body>
+</html>

@@ -11,6 +11,36 @@ let allBookings = [];
 let allPayments = [];
 let currentFilter = 'all';
 
+
+
+
+
+async function checkAndCompleteBooking(bookingId) {
+  const booking  = allBookings.find(b => b.id === bookingId);
+  if (!booking) return;
+
+  const fee     = Number(booking.price) || 0;
+  /* Re-fetch payments fresh so the one just inserted is included */
+  const { data: freshPayments } = await db
+    .from('payments')
+    .select('amount, status')
+    .eq('booking_id', bookingId)
+    .eq('status', 'completed');
+
+  const totalPaid = (freshPayments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+  if (totalPaid >= fee) {
+    const { error } = await db
+      .from('bookings')
+      .update({ status: 'completed' })
+      .eq('id', bookingId);
+
+    if (!error) {
+      showToast('Booking automatically marked as Completed — fully settled ✓');
+    }
+  }
+}
+
 /* =============================================
    FETCH
    ============================================= */
@@ -276,6 +306,7 @@ saveBtn.addEventListener('click', async () => {
   modal.classList.remove('active');
   saveBtn.textContent = 'Save Payment';
   saveBtn.disabled    = false;
+  await checkAndCompleteBooking(bookingId);
   await fetchData();
   showToast('Payment recorded successfully.');
 });

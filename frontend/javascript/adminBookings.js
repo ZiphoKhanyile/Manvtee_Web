@@ -74,13 +74,40 @@ function renderTable(filter) {
     return;
   }
 
-  filtered.forEach(b => {
+filtered.forEach(b => {
     const tr = document.createElement('tr');
     tr.className = 'booking-tr';
     tr.dataset.id = b.id;
 
-    const ref = b.booking_ref || '—';
-    const price = b.price ? `R${Number(b.price).toLocaleString('en-ZA')}` : '—';
+    const ref      = b.booking_ref || '—';
+    const price    = b.price ? `R${Number(b.price).toLocaleString('en-ZA')}` : '—';
+    const isLocked = b.status === 'completed';
+    const isCancelled = b.status === 'cancelled';
+
+    /* Status control — locked view for completed, dropdown for others */
+    let statusControl;
+    if (isLocked) {
+      statusControl = `
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-completed">Completed</span>
+          <span style="font-size:10px;color:rgba(255,255,255,.25);letter-spacing:.04em;">AUTO</span>
+        </div>`;
+    } else if (isCancelled) {
+      statusControl = `
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-cancelled">Cancelled</span>
+        </div>`;
+    } else {
+      statusControl = `
+        <div class="status-select-wrap">
+          <select class="status-select" data-id="${b.id}">
+            <option value="pending"   ${b.status === 'pending'   ? 'selected' : ''}>Pending</option>
+            <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <svg class="select-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>`;
+    }
 
     tr.innerHTML = `
       <td>
@@ -94,17 +121,7 @@ function renderTable(filter) {
       <td style="font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.04em;">${ref}</td>
       <td class="amount-cell">${price}</td>
       <td><span class="badge ${badgeMap[b.status] || ''}">${capitalize(b.status)}</span></td>
-      <td>
-        <div class="status-select-wrap">
-          <select class="status-select" data-id="${b.id}">
-            <option value="pending"   ${b.status === 'pending'   ? 'selected' : ''}>Pending</option>
-            <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
-            <option value="completed" ${b.status === 'completed' ? 'selected' : ''}>Completed</option>
-            <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
-          </select>
-          <svg class="select-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-      </td>
+      <td>${statusControl}</td>
     `;
 
     tbody.appendChild(tr);
