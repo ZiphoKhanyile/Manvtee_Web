@@ -285,6 +285,14 @@ body {
 
 
 
+
+
+.mvt-logout-desktop { display: none !important; }
+  .mvt-logout-mobile { display: flex !important; }
+
+
+
+
 /* =============================================
    MOBILE — Full admin responsive overhaul
    ============================================= */
@@ -471,4 +479,10 @@ body {
 @media (max-width: 380px) {
   .stat-cards { grid-template-columns: 1fr !important; }
   .nav-item { min-width: 40px !important; }
+}
+
+
+@media (min-width: 769px) {
+  .mvt-logout-mobile { display: none !important; }
+  .mvt-logout-desktop { display: block !important; }
 }
