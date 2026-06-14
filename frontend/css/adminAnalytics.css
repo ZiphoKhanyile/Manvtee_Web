@@ -1,0 +1,158 @@
+/* =============================================
+   ManVtee Pictures — adminAnalytics.css
+   ============================================= */
+
+.an-filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.an-select {
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.7);
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.an-select:focus { border-color: rgba(224,168,34,0.4); }
+
+/* ---- Stat trends ---- */
+.stat-trend {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+.trend-up   { color: #4caf50; }
+.trend-down { color: #e05555; }
+.trend-flat { color: rgba(255,255,255,0.25); }
+
+/* ---- Chart rows ---- */
+.an-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.an-wide { grid-column: span 2; }
+
+.an-chart-card { padding: 22px 24px; }
+
+.an-chart-wrap {
+  position: relative;
+  height: 220px;
+  margin-top: 12px;
+}
+
+/* ---- Insights ---- */
+.an-insights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.an-insight {
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-left: 3px solid #e0a822;
+  padding: 14px 16px;
+}
+
+.an-insight.insight-warn { border-left-color: #e05555; }
+.an-insight.insight-good { border-left-color: #4caf50; }
+
+.an-insight-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 6px;
+}
+
+.an-insight-value {
+  font-family: var(--font-disp);
+  font-size: 18px;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.an-insight-desc {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.5;
+}
+
+/* ---- Top services table ---- */
+.an-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+
+.an-table th {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-weight: 500;
+}
+
+.an-table td {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.75);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.an-table tr:last-child td { border-bottom: none; }
+
+.an-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.an-share-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.an-bar {
+  height: 4px;
+  background: #e0a822;
+  border-radius: 2px;
+  min-width: 4px;
+  transition: width 0.4s ease;
+}
+
+.an-bar-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+  .an-charts-row { grid-template-columns: 1fr 1fr; }
+  .an-wide { grid-column: span 2; }
+  .an-insights { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .an-charts-row { grid-template-columns: 1fr !important; }
+  .an-wide { grid-column: span 1 !important; }
+  .an-insights { grid-template-columns: 1fr !important; }
+  .an-chart-wrap { height: 180px; }
+  .admin-topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .an-filters { width: 100%; }
+  .an-select { flex: 1; }
+}
