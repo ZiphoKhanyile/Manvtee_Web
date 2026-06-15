@@ -1,15 +1,317 @@
 /* =============================================
-   ManVtee Pictures — admin-dashboard.css
-   Dashboard page-specific styles
+   adminDashboard.css — Morning briefing style
    ============================================= */
 
-/* Chart card */
-.chart-card {
-  padding-bottom: 28px;
+.admin-main {
+  padding: 0;
 }
 
-.chart-wrap {
-  position: relative;
-  width: 100%;
-  height: 220px;
+/* BRIEFING HEADER */
+.brief-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 32px 36px 24px;
+}
+
+.brief-greeting {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--white);
+  font-family: var(--font-disp);
+  margin-bottom: 4px;
+}
+
+.brief-date {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brief-headline {
+  text-align: right;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.headline-num {
+  font-size: 36px;
+  font-weight: 500;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.headline-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.04em;
+  max-width: 120px;
+  line-height: 1.4;
+}
+
+.brief-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+  margin: 0 36px;
+}
+
+/* BODY LAYOUT */
+.brief-body {
+  display: flex;
+  gap: 0;
+  padding: 28px 36px;
+  min-height: calc(100vh - 160px);
+}
+
+.brief-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.brief-col-main {
+  flex: 1.4;
+  padding-right: 40px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.brief-col-side {
+  flex: 1;
+  padding-left: 36px;
+}
+
+/* EYEBROW LABELS */
+.section-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eyebrow-count {
+  background: rgba(224,168,34,0.15);
+  color: var(--gold);
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* TIMELINE */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.timeline-day {
+  display: flex;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  align-items: flex-start;
+}
+
+.timeline-day:last-child {
+  border-bottom: none;
+}
+
+.tl-date {
+  min-width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 2px;
+}
+
+.tl-day-name {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+}
+
+.tl-day-num {
+  font-size: 20px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.1;
+}
+
+.tl-day-num.today {
+  color: var(--gold);
+}
+
+.tl-spine {
+  width: 1px;
+  background: rgba(255,255,255,0.07);
+  align-self: stretch;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.tl-sessions {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.tl-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tl-client {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.tl-service {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 1px;
+}
+
+.tl-empty {
+  font-size: 11px;
+  color: rgba(255,255,255,0.18);
+  padding-top: 4px;
+}
+
+/* STATUS PILLS */
+.status-pill {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 3px;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.pill-confirmed  { background: rgba(45,122,79,0.2);   color: #4caf82; }
+.pill-pending    { background: rgba(200,146,42,0.15);  color: #c8922a; }
+.pill-completed  { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); }
+.pill-cancelled  { background: rgba(180,50,50,0.15);   color: #e06060; }
+
+/* RUNWAY */
+.runway-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.runway-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.runway-earned {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.runway-target {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+}
+
+.runway-track {
+  height: 3px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.runway-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+.runway-pct {
+  font-size: 10px;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.04em;
+}
+
+/* SIDE LIST ITEMS */
+.side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.side-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 12px;
+}
+
+.side-item:last-child {
+  border-bottom: none;
+}
+
+.side-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.side-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-meta {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-value {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.side-action {
+  font-size: 10px;
+  color: var(--gold);
+  text-decoration: none;
+  flex-shrink: 0;
+  opacity: 0.7;
+  padding-top: 2px;
+}
+
+.side-action:hover { opacity: 1; }
+
+.empty-state {
+  font-size: 11px;
+  color: rgba(255,255,255,0.18);
+  padding: 8px 0;
 }

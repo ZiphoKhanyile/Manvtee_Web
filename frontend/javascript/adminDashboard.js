@@ -1,132 +1,198 @@
-// =============================================
-//  ManVtee Pictures — admin-dashboard.js
-//  Dashboard: chart + live stats from bookings
-// =============================================
+/* =============================================
+   adminDashboard.js — Morning briefing
+   ============================================= */
 
-// ---- Sample bookings data ----
-// In a real system this would come from a backend/localStorage.
-// All admin pages share this dataset via localStorage so edits persist.
+const db = window.supabaseClient;
 
-const DEFAULT_BOOKINGS = [
-  { id: 1, name: 'Sarah Mitchell',  service: 'Wedding Collection',  date: '2026-06-15', price: 4500, status: 'confirmed' },
-  { id: 2, name: 'James Chen',      service: 'Portrait Session',    date: '2026-06-02', price: 450,  status: 'confirmed' },
-  { id: 3, name: 'Emily Rodriguez', service: 'Family Session',      date: '2026-06-20', price: 650,  status: 'pending'   },
-  { id: 4, name: 'Michael Park',    service: 'Brand Photography',   date: '2026-05-28', price: 1800, status: 'completed' },
-];
-
-// Seed localStorage if empty
-if (!localStorage.getItem('mvt_bookings')) {
-  localStorage.setItem('mvt_bookings', JSON.stringify(DEFAULT_BOOKINGS));
-}
-
-const bookings = JSON.parse(localStorage.getItem('mvt_bookings'));
-
-// ---- Compute stats ----
-const totalBookings = bookings.length;
-const uniqueClients = new Set(bookings.map(b => b.name)).size;
-const revenue       = bookings
-  .filter(b => b.status !== 'cancelled')
-  .reduce((sum, b) => sum + b.price, 0);
-const pending       = bookings.filter(b => b.status === 'pending').length;
-
-document.getElementById('statBookings').textContent = totalBookings;
-document.getElementById('statClients').textContent  = uniqueClients;
-document.getElementById('statRevenue').textContent  = '$' + revenue.toLocaleString();
-document.getElementById('statPending').textContent  = pending;
-
-// ---- Bookings Over Time chart ----
-// Group bookings by YYYY-MM
-const monthCounts = {};
-bookings.forEach(b => {
-  const month = b.date.slice(0, 7); // 'YYYY-MM'
-  monthCounts[month] = (monthCounts[month] || 0) + 1;
+/* Greeting + date */
+const hour = new Date().getHours();
+const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+document.getElementById('briefGreeting').textContent = greeting;
+document.getElementById('briefDate').textContent = new Date().toLocaleDateString('en-ZA', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
 });
 
-// Sort months
-const sortedMonths = Object.keys(monthCounts).sort();
-const chartLabels  = sortedMonths;
-const chartData    = sortedMonths.map(m => monthCounts[m]);
+/* =============================================
+   LOAD ALL
+   ============================================= */
+async function loadAll() {
+  const [{ data: bookings }, { data: payments }, { data: messages }] = await Promise.all([
+    db.from('bookings').select('*').order('session_date', { ascending: true }),
+    db.from('payments').select('*').order('created_at', { ascending: false }),
+    db.from('contact_messages').select('*').order('created_at', { ascending: false }),
+  ]);
 
-const ctx = document.getElementById('bookingsChart').getContext('2d');
+  const b = bookings || [];
+  const p = payments || [];
+  const m = messages || [];
 
-new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: chartLabels,
-    datasets: [{
-      label: 'count',
-      data: chartData,
-      backgroundColor: '#e0a822',
-      borderColor: '#e0a822',
-      borderWidth: 0,
-      borderRadius: 0,
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        backgroundColor: '#1c1c1c',
-        titleColor: '#ffffff',
-        bodyColor: '#e0a822',
-        borderColor: 'rgba(255,255,255,0.1)',
-        borderWidth: 1,
-        padding: 10,
-        callbacks: {
-          title: ctx => ctx[0].label,
-          label: ctx => `count : ${ctx.parsed.y}`
-        }
-      }
-    },
-    scales: {
-      x: {
-        grid: { color: 'rgba(255,255,255,0.05)' },
-        ticks: { color: 'rgba(255,255,255,0.4)', font: { family: 'Montserrat', size: 11 } },
-        border: { color: 'rgba(255,255,255,0.1)' }
-      },
-      y: {
-        beginAtZero: true,
-        grid: { color: 'rgba(255,255,255,0.05)' },
-        ticks: {
-          color: 'rgba(255,255,255,0.4)',
-          font: { family: 'Montserrat', size: 11 },
-          stepSize: 0.75
-        },
-        border: { color: 'rgba(255,255,255,0.1)' }
-      }
-    }
+  renderHeadline(b);
+  renderTimeline(b);
+  renderRunway(b, p);
+  renderPending(b);
+  renderMessages(m);
+  renderPayments(p);
+}
+
+/* =============================================
+   HEADLINE — sessions this week
+   ============================================= */
+function renderHeadline(bookings) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const week  = new Date(today); week.setDate(today.getDate() + 7);
+  const count = bookings.filter(b => {
+    const d = new Date(b.session_date);
+    return d >= today && d < week && b.status !== 'cancelled';
+  }).length;
+  document.getElementById('headlineNum').textContent   = count;
+  document.getElementById('headlineLabel').textContent =
+    count === 1 ? 'upcoming session this week' : 'upcoming sessions this week';
+}
+
+/* =============================================
+   TIMELINE — next 7 days
+   ============================================= */
+function renderTimeline(bookings) {
+  const el    = document.getElementById('timeline');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days  = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today); d.setDate(today.getDate() + i); return d;
+  });
+
+  el.innerHTML = '';
+  days.forEach(day => {
+    const isToday = day.getTime() === today.getTime();
+    const dateStr = day.toISOString().slice(0, 10);
+    const sessions = bookings.filter(b => b.session_date === dateStr && b.status !== 'cancelled');
+
+    const row = document.createElement('div');
+    row.className = 'timeline-day';
+    row.innerHTML = `
+      <div class="tl-date">
+        <span class="tl-day-name">${day.toLocaleDateString('en-ZA', { weekday: 'short' })}</span>
+        <span class="tl-day-num ${isToday ? 'today' : ''}">${day.getDate()}</span>
+      </div>
+      <div class="tl-spine"></div>
+      <div class="tl-sessions">
+        ${sessions.length === 0
+          ? `<span class="tl-empty">No sessions</span>`
+          : sessions.map(s => `
+              <div class="tl-session">
+                <div>
+                  <p class="tl-client">${escHtml(s.client_name)}</p>
+                  <p class="tl-service">${escHtml(s.service_name)}${s.session_time ? ' · ' + s.session_time.slice(0,5) : ''}</p>
+                </div>
+                <span class="status-pill pill-${s.status}">${s.status}</span>
+              </div>`).join('')}
+      </div>
+    `;
+    el.appendChild(row);
+  });
+}
+
+/* =============================================
+   RUNWAY — monthly revenue
+   ============================================= */
+function renderRunway(bookings, payments) {
+  const now   = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end   = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+  const earned = payments
+    .filter(p => p.status === 'completed' && new Date(p.paid_at) >= start && new Date(p.paid_at) < end)
+    .reduce((s, p) => s + (p.amount || 0), 0);
+
+  const target = bookings
+    .filter(b => new Date(b.session_date) >= start && new Date(b.session_date) < end && b.status !== 'cancelled')
+    .reduce((s, b) => s + (b.price || 0), 0);
+
+  const pct = target > 0 ? Math.min(100, Math.round((earned / target) * 100)) : 0;
+
+  document.getElementById('runwayEarned').textContent = 'R ' + earned.toLocaleString('en-ZA');
+  document.getElementById('runwayTarget').textContent = `of R ${target.toLocaleString('en-ZA')} this month`;
+  document.getElementById('runwayPct').textContent    = `${pct}% collected`;
+  setTimeout(() => {
+    document.getElementById('runwayFill').style.width = pct + '%';
+  }, 200);
+}
+
+/* =============================================
+   PENDING BOOKINGS
+   ============================================= */
+function renderPending(bookings) {
+  const el      = document.getElementById('pendingList');
+  const pending = bookings.filter(b => b.status === 'pending').slice(0, 5);
+
+  document.getElementById('pendingCount').textContent = pending.length || '';
+
+  if (!pending.length) {
+    el.innerHTML = `<p class="empty-state">No pending bookings — all clear.</p>`;
+    return;
   }
-});
 
-// ---- Render recent bookings list ----
-const listEl = document.getElementById('recentBookings');
-listEl.innerHTML = '';
-
-const badgeMap = {
-  confirmed: 'badge-confirmed',
-  pending:   'badge-pending',
-  completed: 'badge-completed',
-  cancelled: 'badge-cancelled',
-};
-
-// Show latest 4
-const recent = [...bookings].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-
-recent.forEach(b => {
-  const row = document.createElement('div');
-  row.className = 'booking-row';
-  row.innerHTML = `
-    <div class="booking-info">
-      <p class="booking-name">${b.name}</p>
-      <p class="booking-meta">${b.service} &middot; ${b.date}</p>
+  el.innerHTML = pending.map(b => `
+    <div class="side-item">
+      <div class="side-item-main">
+        <span class="side-name">${escHtml(b.client_name)}</span>
+        <span class="side-meta">${escHtml(b.service_name)} · ${b.session_date}</span>
+      </div>
+      <a href="adminBookings.html" class="side-action">Confirm →</a>
     </div>
-    <span class="badge ${badgeMap[b.status] || 'badge-completed'}">${capitalize(b.status)}</span>
-  `;
-  listEl.appendChild(row);
-});
-
-function capitalize(str) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
+  `).join('');
 }
+
+/* =============================================
+   UNREAD MESSAGES
+   ============================================= */
+function renderMessages(messages) {
+  const el     = document.getElementById('msgList');
+  const unread = messages.filter(m => !m.is_read).slice(0, 4);
+
+  document.getElementById('msgCount').textContent = unread.length || '';
+
+  if (!unread.length) {
+    el.innerHTML = `<p class="empty-state">No unread messages.</p>`;
+    return;
+  }
+
+  el.innerHTML = unread.map(m => `
+    <div class="side-item">
+      <div class="side-item-main">
+        <span class="side-name">${escHtml(m.full_name)}</span>
+        <span class="side-meta">${escHtml(m.message.slice(0, 55))}…</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =============================================
+   RECENT PAYMENTS
+   ============================================= */
+function renderPayments(payments) {
+  const el     = document.getElementById('paymentList');
+  const recent = payments.filter(p => p.status === 'completed').slice(0, 4);
+
+  if (!recent.length) {
+    el.innerHTML = `<p class="empty-state">No payments recorded yet.</p>`;
+    return;
+  }
+
+  el.innerHTML = recent.map(p => `
+    <div class="side-item">
+      <div class="side-item-main">
+        <span class="side-name">${escHtml(p.client_name)}</span>
+        <span class="side-meta">${p.paid_at} · ${p.method || ''}</span>
+      </div>
+      <span class="side-value">R ${Number(p.amount).toLocaleString('en-ZA')}</span>
+    </div>
+  `).join('');
+}
+
+/* =============================================
+   UTILS
+   ============================================= */
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+loadAll();

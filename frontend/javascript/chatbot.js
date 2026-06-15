@@ -306,7 +306,7 @@ function getDelay() {
           </svg>
         </div>
         <div class="mvt-info">
-          <div class="mvt-name">Lumière</div>
+          <div class="mvt-name">Tony</div>
           <div class="mvt-status">ManVtee Assistant</div>
         </div>
         <button id="mvt-chat-close" aria-label="Close chat">
@@ -356,7 +356,7 @@ function getDelay() {
     chatWin.classList.toggle('open');
     if (chatWin.classList.contains('open')) {
       if (messages.children.length === 0) {
-        addBotMessage("Hi! I'm Lumière, ManVtee's assistant. How can I help you today?");
+        addBotMessage("Hi! I'm Tony, ManVtee's assistant. How can I help you today?");
       }
       input.focus();
     }

@@ -21,7 +21,7 @@
     </div>
 
     <nav class="sidebar-nav">
-      <a href="adminDashboard.html" class="nav-item">
+      <a href="adminDashboard.html" class="nav-item" active>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         Dashboard
       </a>
@@ -53,9 +53,13 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         Delivery
       </a>
-      <a href="adminServices.html" class="nav-item active">
+      <a href="adminServices.html" class="nav-item">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         Services
+      </a>
+      <a href="adminMessages.html" class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
       </a>
     </nav>
 
@@ -68,63 +72,79 @@
   <!-- MAIN -->
   <main class="admin-main">
 
-    <div class="admin-topbar">
-      <h1 class="admin-page-title">Dashboard</h1>
+  <!-- BRIEFING HEADER -->
+  <div class="brief-header">
+    <div class="brief-left">
+      <p class="brief-greeting" id="briefGreeting">Good morning</p>
+      <p class="brief-date" id="briefDate"></p>
     </div>
-
-    <!-- STAT CARDS -->
-    <div class="stat-cards">
-
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>Total Bookings</span>
-        </div>
-        <p class="stat-number" id="statBookings">4</p>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          <span>Clients</span>
-        </div>
-        <p class="stat-number" id="statClients">5</p>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          <span>Revenue</span>
-        </div>
-        <p class="stat-number" id="statRevenue">$7,349</p>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-card-top">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-          <span>Pending</span>
-        </div>
-        <p class="stat-number" id="statPending">1</p>
-      </div>
-
+    <div class="brief-headline">
+      <span class="headline-num" id="headlineNum">—</span>
+      <span class="headline-label" id="headlineLabel">upcoming sessions this week</span>
     </div>
+  </div>
 
-    <!-- CHART -->
-    <div class="admin-card chart-card">
-      <p class="card-label">Bookings Over Time</p>
-      <div class="chart-wrap">
-        <canvas id="bookingsChart"></canvas>
+  <div class="brief-divider"></div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="brief-body">
+
+    <!-- LEFT: 7-day schedule -->
+    <div class="brief-col brief-col-main">
+      <p class="section-eyebrow">Upcoming Sessions — Next 7 Days</p>
+      <div class="timeline" id="timeline">
+        <p class="empty-state">Loading schedule…</p>
+      </div>
+
+      <div class="brief-divider" style="margin: 28px 0 24px;"></div>
+
+      <!-- Revenue runway -->
+      <p class="section-eyebrow">Monthly Revenue</p>
+      <div class="runway-wrap">
+        <div class="runway-labels">
+          <span class="runway-earned" id="runwayEarned">R 0</span>
+          <span class="runway-target" id="runwayTarget">of R 0 this month</span>
+        </div>
+        <div class="runway-track">
+          <div class="runway-fill" id="runwayFill" style="width: 0%"></div>
+        </div>
+        <p class="runway-pct" id="runwayPct">0% collected</p>
       </div>
     </div>
 
-    <!-- RECENT BOOKINGS -->
-    <div class="admin-card">
-      <p class="card-label">Recent Bookings</p>
-      <div class="bookings-list" id="recentBookings"></div>
+    <!-- RIGHT: Action items -->
+    <div class="brief-col brief-col-side">
+
+      <!-- Pending bookings -->
+      <p class="section-eyebrow">Needs Confirmation
+        <span class="eyebrow-count" id="pendingCount"></span>
+      </p>
+      <div class="side-list" id="pendingList">
+        <p class="empty-state">Loading…</p>
+      </div>
+
+      <div class="brief-divider" style="margin: 24px 0;"></div>
+
+      <!-- Unread messages -->
+      <p class="section-eyebrow">Unread Messages
+        <span class="eyebrow-count" id="msgCount"></span>
+      </p>
+      <div class="side-list" id="msgList">
+        <p class="empty-state">Loading…</p>
+      </div>
+
+      <div class="brief-divider" style="margin: 24px 0;"></div>
+
+      <!-- Recent payments -->
+      <p class="section-eyebrow">Recent Payments</p>
+      <div class="side-list" id="paymentList">
+        <p class="empty-state">Loading…</p>
+      </div>
+
     </div>
+  </div>
 
-  </main>
-
+</main>
   <!-- Chart.js loaded before our script -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../javascript/supabase.js"></script>

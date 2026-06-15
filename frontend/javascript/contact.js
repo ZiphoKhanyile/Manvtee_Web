@@ -46,9 +46,9 @@ submitBtn.addEventListener('click', async () => {
 
   /* ---- Save to Supabase ---- */
   const { error } = await db.from('contact_messages').insert({
-    name:    nameInput.value.trim(),
-    email:   emailInput.value.trim(),
-    message: messageInput.value.trim()
+    full_name: nameInput.value.trim(),
+    email:     emailInput.value.trim(),
+    message:   messageInput.value.trim()
   });
 
   if (error) {
