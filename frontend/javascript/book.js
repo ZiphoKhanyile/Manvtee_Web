@@ -366,7 +366,7 @@ function buildInvoiceHtml({ ref, clientName, clientEmail, clientPhone,
       <p style="margin:0;font-size:14px;font-weight:300;color:rgba(255,255,255,0.75);line-height:1.8;">
         Dear <strong style="color:#f0ede8;font-weight:500;">${clientName}</strong>,<br/>
         Thank you for your booking request with ManVtee Pictures. Your session details are confirmed below.
-        <strong style="color:#d4af37;">To finalise your booking, please complete your payment by the due date.</strong>
+        <strong style="color:#d4af37;">To finalise your booking, please complete your payment by the due date or pay 50% of the amount due.</strong>
       </p>
     </td>
   </tr>
@@ -474,10 +474,10 @@ function buildInvoiceHtml({ ref, clientName, clientEmail, clientPhone,
         <tr>
           <td style="font-size:11px;color:rgba(255,255,255,0.25);line-height:1.8;">
             Billed to: ${clientName} &nbsp;|&nbsp; ${clientEmail} &nbsp;|&nbsp; ${clientPhone}<br/>
-            <span style="font-size:10px;letter-spacing:0.06em;">© 2026 ManVtee Pictures. All rights reserved.</span>
+            <span style="font-size:10px;letter-spacing:0.06em;">© 2026 ManVtee Photography. All rights reserved.</span>
           </td>
           <td align="right">
-            <p style="margin:0;font-size:10px;letter-spacing:0.12em;color:rgba(212,175,55,0.4);">MANVTEE PICTURES</p>
+            <p style="margin:0;font-size:10px;letter-spacing:0.12em;color:rgba(212,175,55,0.4);">MANVTEE PHOTOGRAPHY</p>
           </td>
         </tr>
       </table>

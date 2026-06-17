@@ -262,10 +262,28 @@ pmType.addEventListener('change', autoFillAmount);
 
 function populateBookingSelect() {
   pmBooking.innerHTML = '<option value="">Select a confirmed booking…</option>';
-  allBookings.forEach(b => {
+
+  const unsettled = allBookings.filter(b => {
+    const paid = getPaidAmount(b.id);
+    const fee  = Number(b.price) || 0;
+    return paid < fee;
+  });
+
+  if (unsettled.length === 0) {
     const opt = document.createElement('option');
-    opt.value = b.id;
-    opt.textContent = `${b.client_name} — ${b.service_name} (${formatDate(b.session_date)})`;
+    opt.disabled = true;
+    opt.textContent = 'All bookings are fully settled';
+    pmBooking.appendChild(opt);
+    return;
+  }
+
+  unsettled.forEach(b => {
+    const paid       = getPaidAmount(b.id);
+    const fee        = Number(b.price) || 0;
+    const remaining  = fee - paid;
+    const opt        = document.createElement('option');
+    opt.value        = b.id;
+    opt.textContent  = `${b.client_name} — ${b.service_name} (${formatDate(b.session_date)}) · R${remaining.toLocaleString('en-ZA')} remaining`;
     pmBooking.appendChild(opt);
   });
 }

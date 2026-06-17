@@ -268,10 +268,7 @@ ul {
 .hero-bg {
   position: absolute;
   inset: 0;
-  /* Simulate dark forest/bokeh wedding photo background */
-  background:
-    url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1800&q=80')
-    center center / cover no-repeat;
+  background: var(--black) center center / cover no-repeat;
   transform: scale(1.04);
   animation: heroZoom 14s ease-in-out infinite alternate;
 }
@@ -588,4 +585,40 @@ ul {
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+
+
+
+/* =============================================
+   PAGE TRANSITIONS
+   ============================================= */
+main {
+  animation: pageSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+body.page-exit main {
+  animation: pageSlideOut 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes pageSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
 }

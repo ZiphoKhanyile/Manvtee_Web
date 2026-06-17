@@ -5,17 +5,40 @@
 
 const db = window.supabaseClient;
 
-const submitBtn     = document.getElementById('contactSubmitBtn');
-const successBox    = document.getElementById('contactSuccess');
-const formGroups    = document.querySelectorAll('.contact-form-wrap .form-group');
-const nameInput     = document.querySelector('.contact-form-wrap input[type="text"]');
-const emailInput    = document.querySelector('.contact-form-wrap input[type="email"]');
-const messageInput  = document.querySelector('.contact-form-wrap textarea');
+const submitBtn    = document.getElementById('contactSubmitBtn');
+const successBox   = document.getElementById('contactSuccess');
+const formGroups   = document.querySelectorAll('.contact-form-wrap .form-group');
+const nameInput    = document.querySelector('.contact-form-wrap input[type="text"]');
+const emailInput   = document.querySelector('.contact-form-wrap input[type="email"]');
+const phoneInput   = document.getElementById('phoneInput');
+const waHint       = document.getElementById('waHint');
+
+phoneInput.addEventListener('focus', () => waHint.classList.add('visible'));
+
+phoneInput.addEventListener('blur', () => {
+  if (!phoneInput.value.trim()) waHint.classList.remove('visible');
+});
+
+/* Only allow digits, max 10, must start with 0 */
+phoneInput.addEventListener('keypress', (e) => {
+  if (!/[0-9]/.test(e.key)) { e.preventDefault(); return; }
+  if (phoneInput.value.length >= 10) { e.preventDefault(); return; }
+  if (phoneInput.value.length === 0 && e.key !== '0') { e.preventDefault(); return; }
+});
+
+phoneInput.addEventListener('paste', (e) => {
+  e.preventDefault();
+  const pasted = (e.clipboardData || window.clipboardData).getData('text');
+  const digits = pasted.replace(/\D/g, '').slice(0, 10);
+  if (digits && digits[0] !== '0') return;
+  phoneInput.value = digits;
+});
+const messageInput = document.querySelector('.contact-form-wrap textarea');
 
 submitBtn.addEventListener('click', async () => {
 
   /* ---- Reset borders ---- */
-  [nameInput, emailInput, messageInput].forEach(el => {
+  [nameInput, emailInput, phoneInput, messageInput].forEach(el => {
     if (el) el.style.borderColor = '';
   });
 
@@ -37,6 +60,17 @@ submitBtn.addEventListener('click', async () => {
       valid = false;
     }
   }
+/* Phone validation — optional field but must be valid if filled */
+  const phone = phoneInput.value.trim();
+  if (phone) {
+    if (phone[0] !== '0') {
+      phoneInput.style.borderColor = 'rgba(200,60,60,0.6)';
+      valid = false;
+    } else if (phone.length !== 10) {
+      phoneInput.style.borderColor = 'rgba(200,60,60,0.6)';
+      valid = false;
+    }
+  }
 
   if (!valid) return;
 
@@ -48,6 +82,7 @@ submitBtn.addEventListener('click', async () => {
   const { error } = await db.from('contact_messages').insert({
     full_name: nameInput.value.trim(),
     email:     emailInput.value.trim(),
+    phone:     phoneInput.value.trim() || null,
     message:   messageInput.value.trim()
   });
 
@@ -55,8 +90,6 @@ submitBtn.addEventListener('click', async () => {
     console.error('Contact save error:', error);
     submitBtn.textContent = 'SEND MESSAGE';
     submitBtn.disabled = false;
-    nameInput.style.borderColor = '';
-    emailInput.style.borderColor = '';
     alert('Something went wrong. Please try again.');
     return;
   }
@@ -78,6 +111,6 @@ submitBtn.addEventListener('click', async () => {
 });
 
 /* ---- Clear red border on focus ---- */
-[nameInput, emailInput, messageInput].forEach(el => {
+[nameInput, emailInput, phoneInput, messageInput].forEach(el => {
   if (el) el.addEventListener('focus', () => { el.style.borderColor = ''; });
 });

@@ -103,3 +103,29 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     }
   });
 });
+
+
+
+/* ---- Page slide transitions ---- */
+document.querySelectorAll('a[href]').forEach(link => {
+  const href = link.getAttribute('href');
+
+  // Only intercept internal page links, skip anchors, admin, book modals
+  if (
+    !href ||
+    href.startsWith('#') ||
+    href.startsWith('http') ||
+    href.startsWith('mailto') ||
+    href.includes('admin') ||
+    link.classList.contains('no-transition')
+  ) return;
+
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    document.body.classList.add('page-exit');
+
+    setTimeout(() => {
+      window.location.href = href;
+    }, 300);
+  });
+});

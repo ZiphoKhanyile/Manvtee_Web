@@ -383,3 +383,11 @@
     width: 100%;
   }
 }
+
+
+.chat-bubble.sent {
+  background: #005c4b;
+  color: rgba(255, 255, 255, 0.92);
+  border-bottom-right-radius: 3px;
+  align-self: flex-end;
+}

@@ -67,62 +67,51 @@
     </a>
   </aside>
 
-  <!-- MAIN -->
+<!-- MAIN -->
   <main class="admin-main">
 
-  <!-- Page header -->
-<div class="page-header">
-  <div>
-    <h1 class="page-title">Messages</h1>
-    <p class="page-subtitle">Contact enquiries from your website</p>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;">
-    <span id="unreadBadge" class="badge" style="display:none;background:#c8a97e;color:#000;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;"></span>
-    <button id="markAllRead" class="btn-secondary">Mark all read</button>
-  </div>
-</div>
-
-<!-- Message list -->
-<div id="messagesList" class="messages-list"></div>
-
-<!-- WhatsApp reply panel (slides in from right) -->
-<div id="replyPanel" class="reply-panel">
-  <div class="reply-panel-header">
-    <span id="replyName"></span>
-    <button onclick="closeReply()">✕</button>
-  </div>
-  <div id="replyChat" class="reply-chat"></div>
-  <div class="reply-input-row">
-    <textarea id="replyText" placeholder="Type a message…" rows="2"></textarea>
-    <a id="whatsappBtn" href="#" target="_blank" class="wa-send-btn">
-      <!-- WhatsApp icon -->
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.533 5.855L.057 23.886a.5.5 0 0 0 .611.637l6.198-1.62A11.935 11.935 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.9a9.87 9.87 0 0 1-5.031-1.378l-.36-.214-3.732.977.997-3.646-.235-.374A9.86 9.86 0 0 1 2.1 12C2.1 6.534 6.534 2.1 12 2.1c5.467 0 9.9 4.434 9.9 9.9 0 5.467-4.433 9.9-9.9 9.9z"/></svg>
-      Send via WhatsApp
-    </a>
-  </div>
-</div>
-
-  <!-- ADD CLIENT MODAL -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title">New Client</h3>
-        <button class="modal-close" id="closeModalBtn">&times;</button>
+    <!-- Page header -->
+    <div class="messages-topbar admin-topbar">
+      <div>
+        <h1 class="admin-page-title">Messages</h1>
+        <p class="messages-subtitle">Contact enquiries from your website</p>
       </div>
-      <div class="modal-body">
-        <input type="text"  class="modal-input" id="newName"  placeholder="Name" />
-        <input type="email" class="modal-input" id="newEmail" placeholder="Email" />
-        <input type="tel"   class="modal-input" id="newPhone" placeholder="Phone" />
-        <button class="btn-save" id="saveClientBtn">Save</button>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span id="unreadBadge" class="unread-badge" style="display:none;"></span>
+        <button id="markAllRead" class="btn-secondary">Mark all read</button>
       </div>
     </div>
-  </div>
+
+    <!-- Message list -->
+    <div id="messagesList" class="messages-list"></div>
+
+    <!-- WhatsApp reply panel (slides in from right) -->
+    <div id="replyPanel" class="reply-panel">
+      <div class="reply-panel-header">
+        <div class="reply-panel-header-left">
+          <div class="reply-header-avatar" id="replyAvatar"></div>
+          <div>
+            <div class="reply-header-name" id="replyName"></div>
+            <div class="reply-header-sub" id="replyEmail"></div>
+          </div>
+        </div>
+        <button class="reply-close-btn" onclick="closeReply()">✕</button>
+      </div>
+      <div id="replyChat" class="reply-chat"></div>
+      <div class="reply-input-row">
+        <textarea id="replyText" placeholder="Type a message…" rows="2"></textarea>
+        <a id="whatsappBtn" href="#" target="_blank" rel="noopener" class="wa-send-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.122 1.533 5.855L.057 23.886a.5.5 0 0 0 .611.637l6.198-1.62A11.935 11.935 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.9a9.87 9.87 0 0 1-5.031-1.378l-.36-.214-3.732.977.997-3.646-.235-.374A9.86 9.86 0 0 1 2.1 12C2.1 6.534 6.534 2.1 12 2.1c5.467 0 9.9 4.434 9.9 9.9 0 5.467-4.433 9.9-9.9 9.9z"/></svg>
+          Send via WhatsApp
+        </a>
+      </div>
+    </div>
 
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../javascript/supabase.js"></script>
-    <script src="../javascript/adminAuth.js"></script>
+  <script src="../javascript/adminAuth.js"></script>
   <script src="../javascript/adminMessages.js"></script>
 </body>
 </html>
