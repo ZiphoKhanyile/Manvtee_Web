@@ -132,13 +132,20 @@ function renderCard(d) {
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
             <div class="delivery-meta">
 
-        <!-- SHAREABLE LINK only — no redundant code display -->
-        <span class="delivery-code">
+        <!-- ACCESS CODE — UUID derived, this is what unlocks the gallery -->
+        <span class="delivery-code" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:10px;letter-spacing:0.06em;color:rgba(255,255,255,0.3);text-transform:uppercase;">Access Code</span>
+          <strong style="letter-spacing:0.1em;color:#fff;font-size:13px;">${code}</strong>
+          <button onclick="navigator.clipboard.writeText('${code}').then(()=>showToast('Code copied!'))"
+            style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
+                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
+            Copy code
+          </button>
+          &nbsp;·&nbsp;
           <a href="/gallery.html?code=${code}" target="_blank"
              style="color:var(--gold);font-size:11px;letter-spacing:.03em;">
             Preview ↗
           </a>
-          &nbsp;
           <button onclick="navigator.clipboard.writeText(window.location.origin + '/gallery.html?code=${code}').then(()=>showToast('Link copied!'))"
             style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
                    font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
@@ -146,24 +153,30 @@ function renderCard(d) {
           </button>
         </span>
 
-        <!-- Password display -->
-        ${d.password ? `
-          <span class="delivery-expiry" style="display:flex;align-items:center;gap:6px;">
-            🔒 <strong style="letter-spacing:0.06em;">${escHtml(d.password)}</strong>
-            <button onclick="navigator.clipboard.writeText('${escHtml(d.password)}').then(()=>showToast('Password copied!'))"
-              style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
-                     font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
-              Copy
-            </button>
-          </span>` : ''}
-
         <!-- Expiry -->
         ${expiryHtml}
 
       </div>
 
       <!-- PHOTO UPLOAD PANEL -->
-      <div class="upload-panel" id="uploadPanel-${d.id}" style="display:none;">
+            <div class="upload-panel" id="uploadPanel-${d.id}" style="display:none;">
+
+        <!-- Client access code visible when managing photos -->
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px;flex-wrap:wrap;">
+          <span style="font-size:10px;letter-spacing:0.06em;color:rgba(255,255,255,0.3);text-transform:uppercase;">Client Access Code</span>
+          <strong style="letter-spacing:0.12em;color:#e0a822;font-size:14px;">${code}</strong>
+          <button onclick="navigator.clipboard.writeText('${code}').then(()=>showToast('Code copied!'))"
+            style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
+                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
+            Copy code
+          </button>
+          <button onclick="navigator.clipboard.writeText(window.location.origin + '/gallery.html?code=${code}').then(()=>showToast('Link copied!'))"
+            style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
+                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
+            Copy link
+          </button>
+        </div>
+
         <div class="upload-drop" id="uploadDrop-${d.id}">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
