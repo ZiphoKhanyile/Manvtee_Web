@@ -306,6 +306,55 @@
       color: rgba(255,255,255,0.18);
       letter-spacing: 0.06em;
     }
+
+
+        .photo-item {
+      position: relative;
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: #111;
+      cursor: pointer;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .photo-item:hover img { transform: scale(1.04); }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 8px;
+      transition: background 0.2s;
+    }
+
+    .photo-item:hover .photo-overlay { background: rgba(0,0,0,0.35); }
+
+    .photo-dl-btn {
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .photo-item:hover .photo-dl-btn { opacity: 1; }
   </style>
 </head>
 <body>
@@ -340,7 +389,8 @@
   </div>
 
   <!-- GALLERY VIEW -->
-  <div id="galleryView">
+  <div id="galleryView" style="display:none; width:100%; padding:100px 24px 60px; max-width:1200px; margin:0 auto;">
+
     <div class="gallery-header">
       <p class="gallery-eyebrow">YOUR GALLERY IS READY</p>
       <h2 class="gallery-client-name" id="galleryClientName"></h2>
@@ -358,35 +408,36 @@
 
     <div class="gallery-divider"></div>
 
-    <a id="galleryOpenBtn" href="#" target="_blank" class="gallery-open-btn">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      OPEN MY GALLERY
-    </a>
+    <!-- Download all button -->
+    <button id="downloadAllBtn" class="gallery-open-btn" style="display:none; margin-bottom:28px; border:none; cursor:pointer;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      DOWNLOAD ALL PHOTOS
+    </button>
 
-    <div class="gallery-info-box">
-      <div class="info-row">
-        <span class="info-label">Gallery Link</span>
-        <span class="info-value">
-          <span id="infoUrl" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-          <button class="copy-btn" id="copyUrlBtn">Copy</button>
-        </span>
-      </div>
-      <div class="info-row" id="passwordRow" style="display:none;">
-        <span class="info-label">Gallery Password</span>
-        <span class="info-value">
-          <span id="infoPassword"></span>
-          <button class="copy-btn" id="copyPwBtn">Copy</button>
-        </span>
-      </div>
-      <div class="info-row" id="expiryRow" style="display:none;">
-        <span class="info-label">Link Expires</span>
-        <span class="info-value" id="infoExpiry"></span>
-      </div>
-    </div>
+    <!-- Photo grid -->
+    <div id="photoGrid" style="
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-bottom: 60px;
+    "></div>
 
     <div class="gallery-footer">
       ManVtee Pictures · Durban, KwaZulu-Natal · vuyanimanvtee@gmail.com
     </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:9999; align-items:center; justify-content:center; flex-direction:column;">
+    <button id="lbClose" style="position:absolute;top:20px;right:24px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;opacity:.6;">×</button>
+    <button id="lbPrev"  style="position:absolute;left:16px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;opacity:.5;padding:20px;">‹</button>
+    <button id="lbNext"  style="position:absolute;right:16px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;opacity:.5;padding:20px;">›</button>
+    <img id="lbImg" src="" alt="" style="max-width:90vw;max-height:85vh;object-fit:contain;" />
+    <p id="lbCounter" style="color:rgba(255,255,255,.3);font-size:11px;margin-top:14px;font-family:'Montserrat',sans-serif;letter-spacing:.06em;"></p>
   </div>
 
   <!-- EXPIRED SCREEN -->
@@ -404,137 +455,189 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./javascript/supabase.js"></script>
-  <script>
-    const db = window.supabaseClient;
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="./javascript/supabase.js"></script>
+<script>
+  const db = window.supabaseClient;
 
-    const lockScreen    = document.getElementById('lockScreen');
-    const galleryView   = document.getElementById('galleryView');
-    const expiredScreen = document.getElementById('expiredScreen');
-    const codeInput     = document.getElementById('codeInput');
-    const errorMsg      = document.getElementById('errorMsg');
-    const unlockBtn     = document.getElementById('unlockBtn');
+  const lockScreen    = document.getElementById('lockScreen');
+  const galleryView   = document.getElementById('galleryView');
+  const expiredScreen = document.getElementById('expiredScreen');
+  const codeInput     = document.getElementById('codeInput');
+  const errorMsg      = document.getElementById('errorMsg');
+  const unlockBtn     = document.getElementById('unlockBtn');
 
-    /* Auto-uppercase as user types */
-    codeInput.addEventListener('input', () => {
-      codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      codeInput.classList.remove('error');
-      errorMsg.style.display = 'none';
-    });
+  codeInput.addEventListener('input', () => {
+    codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    codeInput.classList.remove('error');
+    errorMsg.style.display = 'none';
+  });
 
-    /* Enter key submits */
-    codeInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') unlockBtn.click();
-    });
+  codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlockBtn.click(); });
 
-    unlockBtn.addEventListener('click', async () => {
-      const code = codeInput.value.trim();
-      if (code.length < 6) {
-        showError('Please enter your full access code.');
+  unlockBtn.addEventListener('click', async () => {
+    const code = codeInput.value.trim();
+    if (code.length < 6) { showError('Please enter your full access code.'); return; }
+
+    unlockBtn.disabled     = true;
+    unlockBtn.textContent  = 'Checking…';
+
+    try {
+      const { data, error } = await db
+        .from('deliveries')
+        .select(`id, client_name, password, expires_at, is_sent, sent_at, created_at, bookings ( service_name )`)
+        .eq('is_sent', true)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const match = (data || []).find(d =>
+        d.id.replace(/-/g, '').slice(0, 8).toUpperCase() === code
+      );
+
+      if (!match) { showError('Invalid code. Please check and try again.'); return; }
+
+      if (match.expires_at && new Date(match.expires_at) < new Date()) {
+        lockScreen.style.display = 'none';
+        expiredScreen.style.display = 'flex';
         return;
       }
 
-      unlockBtn.disabled = true;
-      unlockBtn.textContent = 'Checking…';
+      await showGallery(match);
 
-      try {
-        /* The code is the first 8 chars of the delivery UUID uppercased */
-        const { data, error } = await db
-          .from('deliveries')
-          .select(`
-            id, client_name, gallery_url, password,
-            expires_at, is_sent, sent_at, created_at,
-            bookings ( service_name )
-          `)
-          .eq('is_sent', true)
-          .order('created_at', { ascending: false });
+    } catch (err) {
+      console.error(err);
+      showError('Something went wrong. Please try again.');
+    } finally {
+      unlockBtn.disabled    = false;
+      unlockBtn.textContent = 'VIEW MY GALLERY →';
+    }
+  });
 
-        if (error) throw error;
+  async function showGallery(d) {
+    lockScreen.style.display  = 'none';
+    galleryView.style.display = 'block';
 
-        /* Match code against first 8 chars of UUID */
-        const match = (data || []).find(d =>
-          d.id.replace(/-/g, '').slice(0, 8).toUpperCase() === code
-        );
+    document.getElementById('galleryClientName').textContent = d.client_name;
+    document.getElementById('galleryService').textContent    = d.bookings?.service_name || 'Photography Session';
+    document.getElementById('galleryDelivered').textContent  = d.sent_at
+      ? 'Delivered ' + new Date(d.sent_at).toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
+      : 'Gallery ready';
 
-        if (!match) {
-          showError('Invalid code. Please check and try again.');
-          return;
-        }
+    /* Load photos */
+    const photoGrid = document.getElementById('photoGrid');
+    const dlAllBtn  = document.getElementById('downloadAllBtn');
+    photoGrid.innerHTML = '<p style="color:rgba(255,255,255,.3);font-size:12px;grid-column:1/-1;">Loading your photos…</p>';
 
-        /* Check expiry */
-        if (match.expires_at && new Date(match.expires_at) < new Date()) {
-          lockScreen.style.display = 'none';
-          expiredScreen.style.display = 'flex';
-          return;
-        }
+    const { data: photos, error } = await db
+      .from('gallery_photos')
+      .select('*')
+      .eq('delivery_id', d.id)
+      .order('created_at', { ascending: true });
 
-        showGallery(match);
+    if (error || !photos || photos.length === 0) {
+      photoGrid.innerHTML = '<p style="color:rgba(255,255,255,.2);font-size:12px;grid-column:1/-1;">No photos in this gallery yet.</p>';
+      return;
+    }
 
-      } catch (err) {
-        console.error(err);
-        showError('Something went wrong. Please try again.');
-      } finally {
-        unlockBtn.disabled = false;
-        unlockBtn.textContent = 'VIEW MY GALLERY →';
-      }
+    /* Render grid */
+    photoGrid.innerHTML = photos.map((p, i) => `
+      <div class="photo-item" data-index="${i}">
+        <img src="${p.public_url}" alt="Photo ${i + 1}" loading="lazy" />
+        <div class="photo-overlay">
+          <a href="${p.public_url}" download="${p.file_name || 'photo'}" class="photo-dl-btn" title="Download">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    `).join('');
+
+    /* Lightbox */
+    let currentIndex = 0;
+    const lightbox   = document.getElementById('lightbox');
+    const lbImg      = document.getElementById('lbImg');
+    const lbCounter  = document.getElementById('lbCounter');
+
+    function openLightbox(index) {
+      currentIndex      = index;
+      lbImg.src         = photos[index].public_url;
+      lbCounter.textContent = `${index + 1} / ${photos.length}`;
+      lightbox.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    photoGrid.querySelectorAll('.photo-item').forEach((el, i) => {
+      el.addEventListener('click', (e) => {
+        if (!e.target.closest('.photo-dl-btn')) openLightbox(i);
+      });
     });
 
-    function showGallery(d) {
-      lockScreen.style.display = 'none';
-      galleryView.style.display = 'block';
+    document.getElementById('lbClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrev').addEventListener('click', () => openLightbox((currentIndex - 1 + photos.length) % photos.length));
+    document.getElementById('lbNext').addEventListener('click', () => openLightbox((currentIndex + 1) % photos.length));
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', e => {
+      if (lightbox.style.display !== 'flex') return;
+      if (e.key === 'ArrowLeft')  document.getElementById('lbPrev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
+      if (e.key === 'Escape')     closeLightbox();
+    });
 
-      document.getElementById('galleryClientName').textContent = d.client_name;
-      document.getElementById('galleryService').textContent    = d.bookings?.service_name || 'Photography Session';
-      document.getElementById('galleryDelivered').textContent  = d.sent_at
-        ? 'Delivered ' + new Date(d.sent_at).toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
-        : 'Gallery ready';
+    /* Download all as ZIP */
+    dlAllBtn.style.display = 'inline-flex';
+    dlAllBtn.addEventListener('click', async () => {
+      dlAllBtn.textContent = 'Preparing ZIP…';
+      dlAllBtn.disabled    = true;
 
-      document.getElementById('galleryOpenBtn').href = d.gallery_url;
-      document.getElementById('infoUrl').textContent = d.gallery_url;
+      try {
+        const zip = new JSZip();
+        const folder = zip.folder(d.client_name.replace(/\s+/g, '_'));
 
-      /* Password */
-      if (d.password) {
-        document.getElementById('passwordRow').style.display = 'flex';
-        document.getElementById('infoPassword').textContent   = d.password;
-        document.getElementById('copyPwBtn').addEventListener('click', () => {
-          navigator.clipboard.writeText(d.password);
-          document.getElementById('copyPwBtn').textContent = 'Copied!';
-          setTimeout(() => document.getElementById('copyPwBtn').textContent = 'Copy', 2000);
-        });
-      }
-
-      /* Expiry */
-      if (d.expires_at) {
-        document.getElementById('expiryRow').style.display = 'flex';
-        const expDate = new Date(d.expires_at);
-        const daysLeft = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
-        const expiryEl = document.getElementById('infoExpiry');
-        expiryEl.textContent = expDate.toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' });
-        if (daysLeft <= 14) {
-          expiryEl.style.color = daysLeft <= 3 ? '#e06060' : '#c8922a';
+        for (let i = 0; i < photos.length; i++) {
+          dlAllBtn.textContent = `Adding ${i + 1} of ${photos.length}…`;
+          const resp  = await fetch(photos[i].public_url);
+          const blob  = await resp.blob();
+          const name  = photos[i].file_name || `photo_${i + 1}.jpg`;
+          folder.file(name, blob);
         }
+
+        const content = await zip.generateAsync({ type: 'blob' });
+        const url     = URL.createObjectURL(content);
+        const a       = document.createElement('a');
+        a.href        = url;
+        a.download    = `${d.client_name.replace(/\s+/g, '_')}_Gallery.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        alert('Download failed. Please try again.');
+      } finally {
+        dlAllBtn.textContent = 'DOWNLOAD ALL PHOTOS';
+        dlAllBtn.disabled    = false;
       }
+    });
+  }
 
-      /* Copy URL */
-      document.getElementById('copyUrlBtn').addEventListener('click', () => {
-        navigator.clipboard.writeText(d.gallery_url);
-        document.getElementById('copyUrlBtn').textContent = 'Copied!';
-        setTimeout(() => document.getElementById('copyUrlBtn').textContent = 'Copy', 2000);
-      });
-    }
+  function showError(msg) {
+    codeInput.classList.add('error');
+    errorMsg.textContent   = msg;
+    errorMsg.style.display = 'block';
+  }
 
-    function showError(msg) {
-      codeInput.classList.add('error');
-      errorMsg.textContent    = msg;
-      errorMsg.style.display  = 'block';
-    }
-
-    /* Check for ?code= in URL so clients can be linked directly */
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('code')) {
-      codeInput.value = params.get('code').toUpperCase();
-      unlockBtn.click();
-    }
-  </script>
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('code')) {
+    codeInput.value = params.get('code').toUpperCase();
+    unlockBtn.click();
+  }
+</script>
 </body>
 </html>

@@ -108,13 +108,12 @@ function renderList() {
 }
 
 function renderCard(d) {
-  const list     = document.getElementById('deliveryList');
-  const service  = d.bookings?.service_name || '—';
-  const email    = d.bookings?.client_email  || '';
-  const code     = d.id.slice(0, 8).toUpperCase();
-  const status   = d.status;
+  const list    = document.getElementById('deliveryList');
+  const service = d.bookings?.service_name || '—';
+  const email   = d.bookings?.client_email  || '';
+  const code    = d.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const status  = d.status;
 
-  // Expiry check
   let expiryHtml = '';
   if (d.expires_at) {
     const expired = new Date(d.expires_at) < new Date();
@@ -124,52 +123,73 @@ function renderCard(d) {
   }
 
   const card = document.createElement('div');
-  card.className   = 'delivery-card';
-  card.dataset.id  = d.id;
+  card.className      = 'delivery-card';
+  card.dataset.id     = d.id;
   card.dataset.status = status;
 
   card.innerHTML = `
     <div class="delivery-info">
       <p class="delivery-service">${escHtml(service)}</p>
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
-             <div class="delivery-meta">
+      <div class="delivery-meta">
 
-        <!-- ACCESS CODE + shareable gallery viewer link (absolute path — works on Netlify) -->
+        <!-- ACCESS CODE + shareable link (absolute path for Netlify) -->
         <span class="delivery-code">
           Code: <strong>${code}</strong>
           &nbsp;·&nbsp;
           <a href="/gallery.html?code=${code}" target="_blank"
              style="color:var(--gold);font-size:11px;letter-spacing:.03em;">
-            Share link ↗
+            Preview ↗
           </a>
           &nbsp;
           <button onclick="navigator.clipboard.writeText(window.location.origin + '/gallery.html?code=${code}').then(()=>showToast('Link copied!'))"
             style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
-                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);
-                   letter-spacing:.04em;"
-            title="Copy shareable link">
+                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
             Copy link
           </button>
-        </span>
-
-        <!-- External gallery URL (Dropbox / WeTransfer etc.) -->
-        <span class="delivery-url">
-          <a href="${escHtml(d.gallery_url)}" target="_blank" rel="noopener">
-            ${escHtml(d.gallery_url)}
-          </a>
         </span>
 
         <!-- Password if set -->
         ${d.password ? `<span class="delivery-expiry">🔒 ${escHtml(d.password)}</span>` : ''}
 
-        <!-- Expiry warning -->
+        <!-- Expiry -->
         ${expiryHtml}
 
+      </div>
+
+      <!-- PHOTO UPLOAD PANEL -->
+      <div class="upload-panel" id="uploadPanel-${d.id}" style="display:none;">
+        <div class="upload-drop" id="uploadDrop-${d.id}">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+          </svg>
+          <p>Drop photos here or <label for="photoInput-${d.id}" style="color:var(--gold);cursor:pointer;text-decoration:underline;">browse</label></p>
+          <input type="file" id="photoInput-${d.id}" accept="image/*" multiple style="display:none;" />
+        </div>
+        <div class="upload-progress" id="uploadProgress-${d.id}" style="display:none;">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressFill-${d.id}" style="width:0%"></div>
+          </div>
+          <p class="progress-label" id="progressLabel-${d.id}">Uploading…</p>
+        </div>
+        <!-- Uploaded photos grid -->
+        <div class="uploaded-grid" id="uploadedGrid-${d.id}"></div>
       </div>
     </div>
 
     <div class="delivery-controls">
       <span class="delivery-status-label status-${status}">${capitalise(status)}</span>
+
+      <!-- Upload photos toggle button -->
+      <button class="upload-toggle-btn" data-id="${d.id}" title="Manage Photos">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        Photos
+      </button>
 
       <div class="status-select-wrap">
         <select class="status-select" data-id="${d.id}">
@@ -192,10 +212,9 @@ function renderCard(d) {
   `;
 
   /* Status change */
- const statusSelect = card.querySelector('.status-select');
-
+  const statusSelect = card.querySelector('.status-select');
   if (d.status === 'delivered') {
-    statusSelect.disabled = true;
+    statusSelect.disabled      = true;
     statusSelect.style.opacity = '0.4';
     statusSelect.style.cursor  = 'not-allowed';
   } else {
@@ -207,9 +226,139 @@ function renderCard(d) {
   /* Delete */
   card.querySelector('.delete-btn').addEventListener('click', () => deleteDelivery(d.id, card));
 
+  /* Toggle upload panel */
+  card.querySelector('.upload-toggle-btn').addEventListener('click', () => {
+    const panel = document.getElementById(`uploadPanel-${d.id}`);
+    const isOpen = panel.style.display !== 'none';
+    panel.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) loadUploadedPhotos(d.id);
+  });
+
+  /* File input change */
+  card.querySelector(`#photoInput-${d.id}`).addEventListener('change', (e) => {
+    uploadPhotos(d.id, Array.from(e.target.files));
+  });
+
+  /* Drag and drop */
+  const drop = card.querySelector(`#uploadDrop-${d.id}`);
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('drag-over');
+    uploadPhotos(d.id, Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')));
+  });
+
   list.appendChild(card);
 }
 
+
+// =============================================
+//  UPLOAD PHOTOS TO SUPABASE STORAGE
+// =============================================
+async function uploadPhotos(deliveryId, files) {
+  if (!files.length) return;
+
+  const progressWrap  = document.getElementById(`uploadProgress-${deliveryId}`);
+  const progressFill  = document.getElementById(`progressFill-${deliveryId}`);
+  const progressLabel = document.getElementById(`progressLabel-${deliveryId}`);
+  const drop          = document.getElementById(`uploadDrop-${deliveryId}`);
+
+  drop.style.display         = 'none';
+  progressWrap.style.display = 'block';
+
+  let uploaded = 0;
+
+  for (const file of files) {
+    const ext  = file.name.split('.').pop();
+    const path = `${deliveryId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    progressLabel.textContent = `Uploading ${uploaded + 1} of ${files.length}…`;
+    progressFill.style.width  = `${Math.round((uploaded / files.length) * 100)}%`;
+
+    /* Upload to storage */
+    const { error: storageErr } = await db.storage
+      .from('galleries')
+      .upload(path, file, { upsert: false });
+
+    if (storageErr) {
+      console.error('Upload error:', storageErr);
+      showToast(`Failed to upload ${file.name}`, 'error');
+      continue;
+    }
+
+    /* Get public URL */
+    const { data: urlData } = db.storage.from('galleries').getPublicUrl(path);
+
+    /* Insert record into gallery_photos */
+    const { error: dbErr } = await db.from('gallery_photos').insert({
+      delivery_id:  deliveryId,
+      storage_path: path,
+      public_url:   urlData.publicUrl,
+      file_name:    file.name,
+    });
+
+    if (dbErr) console.error('DB insert error:', dbErr);
+
+    uploaded++;
+  }
+
+  progressFill.style.width  = '100%';
+  progressLabel.textContent = `${uploaded} photo${uploaded !== 1 ? 's' : ''} uploaded ✓`;
+
+  setTimeout(() => {
+    progressWrap.style.display = 'none';
+    drop.style.display         = 'block';
+    /* Reset file input */
+    const input = document.getElementById(`photoInput-${deliveryId}`);
+    if (input) input.value = '';
+  }, 1500);
+
+  loadUploadedPhotos(deliveryId);
+  showToast(`${uploaded} photo${uploaded !== 1 ? 's' : ''} uploaded`);
+}
+
+// =============================================
+//  LOAD ALREADY-UPLOADED PHOTOS FOR A DELIVERY
+// =============================================
+async function loadUploadedPhotos(deliveryId) {
+  const grid = document.getElementById(`uploadedGrid-${deliveryId}`);
+  if (!grid) return;
+
+  grid.innerHTML = '<p style="font-size:11px;color:rgba(255,255,255,.3);padding:8px 0;">Loading…</p>';
+
+  const { data, error } = await db
+    .from('gallery_photos')
+    .select('*')
+    .eq('delivery_id', deliveryId)
+    .order('created_at', { ascending: true });
+
+  if (error || !data || data.length === 0) {
+    grid.innerHTML = '<p style="font-size:11px;color:rgba(255,255,255,.2);padding:8px 0;">No photos uploaded yet.</p>';
+    return;
+  }
+
+  grid.innerHTML = data.map(p => `
+    <div class="uploaded-thumb" data-photo-id="${p.id}" data-path="${p.storage_path}">
+      <img src="${p.public_url}" alt="${escHtml(p.file_name || '')}" loading="lazy" />
+      <button class="thumb-delete" data-photo-id="${p.id}" data-path="${p.storage_path}" title="Remove">×</button>
+    </div>
+  `).join('');
+
+  /* Delete individual photo */
+  grid.querySelectorAll('.thumb-delete').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const { photoId, path } = btn.dataset;
+      if (!confirm('Remove this photo?')) return;
+
+      await db.storage.from('galleries').remove([path]);
+      await db.from('gallery_photos').delete().eq('id', photoId);
+
+      btn.closest('.uploaded-thumb').remove();
+      showToast('Photo removed.');
+    });
+  });
+}
 // =============================================
 //  UPDATE STATUS
 // =============================================
