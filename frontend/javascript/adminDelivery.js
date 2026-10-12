@@ -130,12 +130,10 @@ function renderCard(d) {
     <div class="delivery-info">
       <p class="delivery-service">${escHtml(service)}</p>
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
-      <div class="delivery-meta">
+            <div class="delivery-meta">
 
-        <!-- ACCESS CODE + shareable link -->
+        <!-- SHAREABLE LINK only — no redundant code display -->
         <span class="delivery-code">
-          Code: <strong>${code}</strong>
-          &nbsp;·&nbsp;
           <a href="/gallery.html?code=${code}" target="_blank"
              style="color:var(--gold);font-size:11px;letter-spacing:.03em;">
             Preview ↗
