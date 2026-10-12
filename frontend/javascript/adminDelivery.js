@@ -49,7 +49,6 @@ async function loadDeliveries() {
 
   deliveries = (data || []).map(d => ({
     ...d,
-    // derive a status from is_sent flag
     status: d.is_sent ? 'delivered' : (d.bookings ? 'ready' : 'processing'),
   }));
 
@@ -133,7 +132,7 @@ function renderCard(d) {
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
       <div class="delivery-meta">
 
-        <!-- ACCESS CODE + shareable link (absolute path for Netlify) -->
+        <!-- ACCESS CODE + shareable link -->
         <span class="delivery-code">
           Code: <strong>${code}</strong>
           &nbsp;·&nbsp;
@@ -149,8 +148,16 @@ function renderCard(d) {
           </button>
         </span>
 
-        <!-- Password if set -->
-        ${d.password ? `<span class="delivery-expiry">🔒 ${escHtml(d.password)}</span>` : ''}
+        <!-- Password display -->
+        ${d.password ? `
+          <span class="delivery-expiry" style="display:flex;align-items:center;gap:6px;">
+            🔒 <strong style="letter-spacing:0.06em;">${escHtml(d.password)}</strong>
+            <button onclick="navigator.clipboard.writeText('${escHtml(d.password)}').then(()=>showToast('Password copied!'))"
+              style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
+                     font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);letter-spacing:.04em;">
+              Copy
+            </button>
+          </span>` : ''}
 
         <!-- Expiry -->
         ${expiryHtml}
@@ -252,7 +259,6 @@ function renderCard(d) {
   list.appendChild(card);
 }
 
-
 // =============================================
 //  UPLOAD PHOTOS TO SUPABASE STORAGE
 // =============================================
@@ -309,7 +315,6 @@ async function uploadPhotos(deliveryId, files) {
   setTimeout(() => {
     progressWrap.style.display = 'none';
     drop.style.display         = 'block';
-    /* Reset file input */
     const input = document.getElementById(`photoInput-${deliveryId}`);
     if (input) input.value = '';
   }, 1500);
@@ -348,7 +353,8 @@ async function loadUploadedPhotos(deliveryId) {
   /* Delete individual photo */
   grid.querySelectorAll('.thumb-delete').forEach(btn => {
     btn.addEventListener('click', async () => {
-      const { photoId, path } = btn.dataset;
+      const photoId = btn.dataset.photoId;
+      const path    = btn.dataset.path;
       if (!confirm('Remove this photo?')) return;
 
       await db.storage.from('galleries').remove([path]);
@@ -359,21 +365,19 @@ async function loadUploadedPhotos(deliveryId) {
     });
   });
 }
+
 // =============================================
 //  UPDATE STATUS
 // =============================================
 async function updateStatus(id, newStatus, card) {
   const delivery = deliveries.find(d => d.id === id);
 
-  /* Block any change if already delivered */
   if (delivery && delivery.status === 'delivered') {
     showToast('This gallery has already been delivered and cannot be changed.', 'error');
-    /* Reset the dropdown back to delivered */
     card.querySelector('.status-select').value = 'delivered';
     return;
   }
 
-  /* Show confirmation modal if marking as delivered */
   if (newStatus === 'delivered') {
     showDeliveryConfirm(id, newStatus, card);
     return;
@@ -388,7 +392,6 @@ async function updateStatus(id, newStatus, card) {
 function showDeliveryConfirm(id, newStatus, card) {
   const delivery = deliveries.find(d => d.id === id);
 
-  /* Build modal */
   const overlay = document.createElement('div');
   overlay.id = 'confirmOverlay';
   overlay.style.cssText = `
@@ -432,13 +435,11 @@ function showDeliveryConfirm(id, newStatus, card) {
 
   document.body.appendChild(overlay);
 
-  /* Cancel — reset dropdown */
   overlay.querySelector('#confirmCancel').addEventListener('click', () => {
     card.querySelector('.status-select').value = delivery?.status || 'ready';
     overlay.remove();
   });
 
-  /* Clicking outside — reset dropdown */
   overlay.addEventListener('click', e => {
     if (e.target === overlay) {
       card.querySelector('.status-select').value = delivery?.status || 'ready';
@@ -446,7 +447,6 @@ function showDeliveryConfirm(id, newStatus, card) {
     }
   });
 
-  /* Confirm */
   overlay.querySelector('#confirmDeliver').addEventListener('click', async () => {
     overlay.remove();
     await commitStatusUpdate(id, newStatus, card);
@@ -471,6 +471,7 @@ async function commitStatusUpdate(id, newStatus, card) {
   if (isSent) {
     const delivery = deliveries.find(d => d.id === id);
     const email    = delivery?.bookings?.client_email;
+    const code     = delivery.id.replace(/-/g, '').slice(0, 8).toUpperCase();
 
     if (email) {
       showToast('Sending email…');
@@ -482,8 +483,9 @@ async function commitStatusUpdate(id, newStatus, card) {
             to_name:      delivery.client_name,
             to_email:     email,
             service_name: delivery.bookings?.service_name || 'your session',
-            gallery_url:  delivery.gallery_url,
-            password:     delivery.password  || 'No password set',
+            gallery_url:  window.location.origin + '/gallery.html?code=' + code,
+            access_code:  code,
+            password:     delivery.password || 'No password set',
             expires_at:   delivery.expires_at || 'No expiry',
           }
         );
@@ -506,11 +508,10 @@ async function commitStatusUpdate(id, newStatus, card) {
   card.querySelector('.delivery-status-label').className = `delivery-status-label status-${newStatus}`;
   card.querySelector('.delivery-status-label').textContent = capitalise(newStatus);
 
-  /* Lock the dropdown if delivered */
   if (isSent) {
     const select = card.querySelector('.status-select');
-    select.value    = 'delivered';
-    select.disabled = true;
+    select.value         = 'delivered';
+    select.disabled      = true;
     select.style.opacity = '0.4';
     select.style.cursor  = 'not-allowed';
   }
@@ -532,10 +533,10 @@ async function deleteDelivery(id, card) {
   if (!confirm('Delete this delivery record?')) return;
 
   const { error } = await db.from('deliveries').delete().eq('id', id);
-  if (error) { 
+  if (error) {
     console.error('Delete error:', error);
-    showToast('Delete failed: ' + error.message, 'error'); 
-    return; 
+    showToast('Delete failed: ' + error.message, 'error');
+    return;
   }
 
   deliveries = deliveries.filter(d => d.id !== id);
@@ -560,9 +561,8 @@ function bindFilters() {
 function applyFilters() {
   const status = document.getElementById('statusFilter').value;
   const period = document.getElementById('periodFilter').value;
-
-  const now   = new Date();
-  const start = getPeriodStart(period, now);
+  const now    = new Date();
+  const start  = getPeriodStart(period, now);
 
   document.querySelectorAll('.delivery-card').forEach(card => {
     const d           = deliveries.find(d => d.id === card.dataset.id);
@@ -575,20 +575,20 @@ function applyFilters() {
 function getPeriodStart(period, now) {
   const d = new Date(now);
   switch (period) {
-    case 'day':
-      d.setHours(0, 0, 0, 0);
-      return d;
-    case 'week':
-      d.setDate(d.getDate() - d.getDay());
-      d.setHours(0, 0, 0, 0);
-      return d;
-    case 'month':
-      return new Date(d.getFullYear(), d.getMonth(), 1);
-    case 'year':
-      return new Date(d.getFullYear(), 0, 1);
-    default:
-      return new Date(0);
+    case 'day':   d.setHours(0, 0, 0, 0); return d;
+    case 'week':  d.setDate(d.getDate() - d.getDay()); d.setHours(0,0,0,0); return d;
+    case 'month': return new Date(d.getFullYear(), d.getMonth(), 1);
+    case 'year':  return new Date(d.getFullYear(), 0, 1);
+    default:      return new Date(0);
   }
+}
+
+// =============================================
+//  PASSWORD GENERATOR
+// =============================================
+function generatePassword(length = 10) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
 // =============================================
@@ -599,11 +599,18 @@ function bindModal() {
   const openBtn  = document.getElementById('openModalBtn');
   const closeBtn = document.getElementById('closeModalBtn');
   const form     = document.getElementById('deliveryForm');
-  const nextYear = new Date();
-nextYear.setFullYear(nextYear.getFullYear() + 1);
-document.getElementById('expiresAt').value = nextYear.toISOString().split('T')[0];
 
-  openBtn.addEventListener('click',  () => modal.classList.add('active'));
+  /* Set default expiry to 1 year from today */
+  const nextYear = new Date();
+  nextYear.setFullYear(nextYear.getFullYear() + 1);
+  document.getElementById('expiresAt').value = nextYear.toISOString().split('T')[0];
+
+  /* Generate and preview password each time modal opens */
+  openBtn.addEventListener('click', () => {
+    modal.classList.add('active');
+    document.getElementById('galleryPassword').value = generatePassword();
+  });
+
   closeBtn.addEventListener('click', () => closeModal(modal, form));
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal, form); });
 
@@ -616,24 +623,23 @@ document.getElementById('expiresAt').value = nextYear.toISOString().split('T')[0
 function closeModal(modal, form) {
   modal.classList.remove('active');
   form.reset();
-  // Reset booking dropdown (keep options)
   document.getElementById('bookingSelect').value = '';
 }
 
 async function handleCreate(form, modal) {
-  const bookingId  = document.getElementById('bookingSelect').value;
-  const galleryUrl = document.getElementById('galleryUrl').value.trim();
-  const password   = document.getElementById('galleryPassword').value.trim() || null;
-  const expiresAt  = document.getElementById('expiresAt').value || null;
-  const submitBtn  = document.getElementById('submitBtn');
+  const bookingId = document.getElementById('bookingSelect').value;
+  const expiresAt = document.getElementById('expiresAt').value || null;
+  const submitBtn = document.getElementById('submitBtn');
 
-  if (!bookingId || !galleryUrl) {
-    showToast('Please select a booking and enter a gallery URL.', 'error');
+  /* Use the password that was already generated and shown in the field */
+  const password = document.getElementById('galleryPassword').value || generatePassword();
+
+  if (!bookingId) {
+    showToast('Please select a booking.', 'error');
     return;
   }
 
-  // Get client name from cached bookings
-  const booking = bookingsCache.find(b => b.id === bookingId);
+  const booking    = bookingsCache.find(b => b.id === bookingId);
   const clientName = booking?.client_name || 'Client';
 
   submitBtn.disabled    = true;
@@ -644,7 +650,8 @@ async function handleCreate(form, modal) {
     .insert({
       booking_id:  bookingId,
       client_name: clientName,
-      gallery_url: galleryUrl,
+      /* gallery_url points to our own gallery page — code is derived from the delivery UUID */
+      gallery_url: window.location.origin + '/gallery.html',
       password:    password,
       expires_at:  expiresAt,
       is_sent:     false,
@@ -663,7 +670,6 @@ async function handleCreate(form, modal) {
   const newItem = { ...data, status: 'ready' };
   deliveries.unshift(newItem);
 
-  // Remove empty state if present
   const empty = document.querySelector('.empty-msg');
   if (empty) empty.remove();
 
@@ -672,14 +678,14 @@ async function handleCreate(form, modal) {
   closeModal(modal, form);
   showToast('Delivery created!');
 
-  /* Remove the just-created booking from the dropdown */
-  const sel = document.getElementById('bookingSelect');
+  /* Remove used booking from dropdown */
+  const sel     = document.getElementById('bookingSelect');
   const usedOpt = sel.querySelector(`option[value="${bookingId}"]`);
   if (usedOpt) usedOpt.remove();
 
   if (sel.options.length <= 1) {
     const opt = document.createElement('option');
-    opt.disabled = true;
+    opt.disabled    = true;
     opt.textContent = 'All completed bookings have deliveries';
     sel.appendChild(opt);
   }
