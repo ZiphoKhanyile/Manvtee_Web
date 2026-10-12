@@ -132,11 +132,39 @@ function renderCard(d) {
     <div class="delivery-info">
       <p class="delivery-service">${escHtml(service)}</p>
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
-      <div class="delivery-meta">
-        <span class="delivery-code">Code: ${code}</span>
-        <span class="delivery-url"><a href="${escHtml(d.gallery_url)}" target="_blank" rel="noopener">${escHtml(d.gallery_url)}</a></span>
+            <div class="delivery-meta">
+
+        <!-- ACCESS CODE + shareable gallery viewer link -->
+        <span class="delivery-code">
+          Code: <strong>${code}</strong>
+          &nbsp;·&nbsp;
+          <a href="../gallery.html?code=${code}" target="_blank"
+             style="color:var(--gold);font-size:11px;letter-spacing:.03em;">
+            Share link ↗
+          </a>
+          &nbsp;
+          <button onclick="navigator.clipboard.writeText(window.location.origin + '/../gallery.html?code=${code}').then(()=>showToast('Link copied!'))"
+            style="background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4);
+                   font-size:10px;padding:2px 8px;cursor:pointer;font-family:var(--font-body);
+                   letter-spacing:.04em;"
+            title="Copy shareable link">
+            Copy link
+          </button>
+        </span>
+
+        <!-- External gallery URL (Dropbox / WeTransfer etc.) -->
+        <span class="delivery-url">
+          <a href="${escHtml(d.gallery_url)}" target="_blank" rel="noopener">
+            ${escHtml(d.gallery_url)}
+          </a>
+        </span>
+
+        <!-- Password if set -->
         ${d.password ? `<span class="delivery-expiry">🔒 ${escHtml(d.password)}</span>` : ''}
+
+        <!-- Expiry warning -->
         ${expiryHtml}
+
       </div>
     </div>
 

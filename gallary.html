@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Gallery — ManVtee Pictures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #e0a822;
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: rgba(255,255,255,0.07);
+      --text: rgba(255,255,255,0.85);
+      --muted: rgba(255,255,255,0.35);
+      --font-disp: 'Playfair Display', serif;
+      --font-body: 'Montserrat', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---- LOGO ---- */
+    .gallery-logo {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-disp);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.5);
+      z-index: 10;
+    }
+
+    .gallery-logo svg { color: var(--gold); }
+
+    /* ---- LOCK SCREEN ---- */
+    #lockScreen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(224,168,34,0.08);
+      border: 1px solid rgba(224,168,34,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+
+    .lock-title {
+      font-family: var(--font-disp);
+      font-size: 24px;
+      font-weight: 400;
+      color: #fff;
+    }
+
+    .lock-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      line-height: 1.7;
+      margin-top: -12px;
+    }
+
+    .code-input-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .code-input-wrap label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+    }
+
+    .code-input-wrap input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 15px;
+      letter-spacing: 0.15em;
+      padding: 14px 16px;
+      outline: none;
+      text-transform: uppercase;
+      transition: border-color 0.2s;
+    }
+
+    .code-input-wrap input:focus {
+      border-color: rgba(224,168,34,0.5);
+    }
+
+    .code-input-wrap input.error {
+      border-color: #c0392b;
+    }
+
+    .error-msg {
+      font-size: 11px;
+      color: #e06060;
+      text-align: left;
+      display: none;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      background: var(--gold);
+      color: #0a0a0a;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 15px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .unlock-btn:hover { opacity: 0.88; }
+    .unlock-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---- GALLERY VIEW ---- */
+    #galleryView { display: none; width: 100%; padding: 100px 24px 60px; max-width: 1100px; }
+
+    .gallery-header {
+      margin-bottom: 40px;
+    }
+
+    .gallery-eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .gallery-client-name {
+      font-family: var(--font-disp);
+      font-size: 28px;
+      font-weight: 400;
+      color: #fff;
+    }
+
+    .gallery-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-meta-item {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gallery-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0 32px;
+    }
+
+    .gallery-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--gold);
+      color: #0a0a0a;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 14px 28px;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .gallery-open-btn:hover { opacity: 0.88; }
+
+    .gallery-info-box {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .info-label {
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .info-value {
+      color: #fff;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .expiry-warn {
+      font-size: 11px;
+      color: #c8922a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .expiry-expired {
+      color: #e06060;
+    }
+
+    /* ---- EXPIRED SCREEN ---- */
+    #expiredScreen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      padding: 40px 24px;
+      max-width: 380px;
+    }
+
+    .expired-title {
+      font-family: var(--font-disp);
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .expired-msg {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .contact-link {
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .contact-link:hover { text-decoration: underline; }
+
+    /* ---- FOOTER ---- */
+    .gallery-footer {
+      margin-top: 60px;
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo -->
+  <div class="gallery-logo">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+      <circle cx="12" cy="13" r="4"/>
+    </svg>
+    MANVTEE PICTURES
+  </div>
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <h1 class="lock-title">Access Your Gallery</h1>
+    <p class="lock-subtitle">Enter the access code sent to you by ManVtee Pictures to view your photos.</p>
+
+    <div class="code-input-wrap">
+      <label for="codeInput">Your Access Code</label>
+      <input id="codeInput" type="text" maxlength="8" placeholder="XXXXXXXX" autocomplete="off" spellcheck="false" />
+      <p class="error-msg" id="errorMsg">Invalid code. Please check and try again.</p>
+    </div>
+
+    <button class="unlock-btn" id="unlockBtn">VIEW MY GALLERY →</button>
+  </div>
+
+  <!-- GALLERY VIEW -->
+  <div id="galleryView">
+    <div class="gallery-header">
+      <p class="gallery-eyebrow">YOUR GALLERY IS READY</p>
+      <h2 class="gallery-client-name" id="galleryClientName"></h2>
+      <div class="gallery-meta">
+        <span class="gallery-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span id="galleryService"></span>
+        </span>
+        <span class="gallery-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="galleryDelivered"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="gallery-divider"></div>
+
+    <a id="galleryOpenBtn" href="#" target="_blank" class="gallery-open-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      OPEN MY GALLERY
+    </a>
+
+    <div class="gallery-info-box">
+      <div class="info-row">
+        <span class="info-label">Gallery Link</span>
+        <span class="info-value">
+          <span id="infoUrl" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+          <button class="copy-btn" id="copyUrlBtn">Copy</button>
+        </span>
+      </div>
+      <div class="info-row" id="passwordRow" style="display:none;">
+        <span class="info-label">Gallery Password</span>
+        <span class="info-value">
+          <span id="infoPassword"></span>
+          <button class="copy-btn" id="copyPwBtn">Copy</button>
+        </span>
+      </div>
+      <div class="info-row" id="expiryRow" style="display:none;">
+        <span class="info-label">Link Expires</span>
+        <span class="info-value" id="infoExpiry"></span>
+      </div>
+    </div>
+
+    <div class="gallery-footer">
+      ManVtee Pictures · Durban, KwaZulu-Natal · vuyanimanvtee@gmail.com
+    </div>
+  </div>
+
+  <!-- EXPIRED SCREEN -->
+  <div id="expiredScreen">
+    <div class="lock-icon" style="border-color:rgba(224,96,96,0.3);background:rgba(224,96,96,0.06);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e06060" stroke-width="1.8">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h2 class="expired-title">Gallery Link Expired</h2>
+    <p class="expired-msg">This gallery link has expired. Please contact ManVtee Pictures to request a new one.</p>
+    <a href="contact.html" class="contact-link">Contact Us →</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./javascript/supabase.js"></script>
+  <script>
+    const db = window.supabaseClient;
+
+    const lockScreen    = document.getElementById('lockScreen');
+    const galleryView   = document.getElementById('galleryView');
+    const expiredScreen = document.getElementById('expiredScreen');
+    const codeInput     = document.getElementById('codeInput');
+    const errorMsg      = document.getElementById('errorMsg');
+    const unlockBtn     = document.getElementById('unlockBtn');
+
+    /* Auto-uppercase as user types */
+    codeInput.addEventListener('input', () => {
+      codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      codeInput.classList.remove('error');
+      errorMsg.style.display = 'none';
+    });
+
+    /* Enter key submits */
+    codeInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') unlockBtn.click();
+    });
+
+    unlockBtn.addEventListener('click', async () => {
+      const code = codeInput.value.trim();
+      if (code.length < 6) {
+        showError('Please enter your full access code.');
+        return;
+      }
+
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = 'Checking…';
+
+      try {
+        /* The code is the first 8 chars of the delivery UUID uppercased */
+        const { data, error } = await db
+          .from('deliveries')
+          .select(`
+            id, client_name, gallery_url, password,
+            expires_at, is_sent, sent_at, created_at,
+            bookings ( service_name )
+          `)
+          .eq('is_sent', true)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        /* Match code against first 8 chars of UUID */
+        const match = (data || []).find(d =>
+          d.id.replace(/-/g, '').slice(0, 8).toUpperCase() === code
+        );
+
+        if (!match) {
+          showError('Invalid code. Please check and try again.');
+          return;
+        }
+
+        /* Check expiry */
+        if (match.expires_at && new Date(match.expires_at) < new Date()) {
+          lockScreen.style.display = 'none';
+          expiredScreen.style.display = 'flex';
+          return;
+        }
+
+        showGallery(match);
+
+      } catch (err) {
+        console.error(err);
+        showError('Something went wrong. Please try again.');
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'VIEW MY GALLERY →';
+      }
+    });
+
+    function showGallery(d) {
+      lockScreen.style.display = 'none';
+      galleryView.style.display = 'block';
+
+      document.getElementById('galleryClientName').textContent = d.client_name;
+      document.getElementById('galleryService').textContent    = d.bookings?.service_name || 'Photography Session';
+      document.getElementById('galleryDelivered').textContent  = d.sent_at
+        ? 'Delivered ' + new Date(d.sent_at).toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' })
+        : 'Gallery ready';
+
+      document.getElementById('galleryOpenBtn').href = d.gallery_url;
+      document.getElementById('infoUrl').textContent = d.gallery_url;
+
+      /* Password */
+      if (d.password) {
+        document.getElementById('passwordRow').style.display = 'flex';
+        document.getElementById('infoPassword').textContent   = d.password;
+        document.getElementById('copyPwBtn').addEventListener('click', () => {
+          navigator.clipboard.writeText(d.password);
+          document.getElementById('copyPwBtn').textContent = 'Copied!';
+          setTimeout(() => document.getElementById('copyPwBtn').textContent = 'Copy', 2000);
+        });
+      }
+
+      /* Expiry */
+      if (d.expires_at) {
+        document.getElementById('expiryRow').style.display = 'flex';
+        const expDate = new Date(d.expires_at);
+        const daysLeft = Math.ceil((expDate - new Date()) / (1000 * 60 * 60 * 24));
+        const expiryEl = document.getElementById('infoExpiry');
+        expiryEl.textContent = expDate.toLocaleDateString('en-ZA', { day:'numeric', month:'long', year:'numeric' });
+        if (daysLeft <= 14) {
+          expiryEl.style.color = daysLeft <= 3 ? '#e06060' : '#c8922a';
+        }
+      }
+
+      /* Copy URL */
+      document.getElementById('copyUrlBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(d.gallery_url);
+        document.getElementById('copyUrlBtn').textContent = 'Copied!';
+        setTimeout(() => document.getElementById('copyUrlBtn').textContent = 'Copy', 2000);
+      });
+    }
+
+    function showError(msg) {
+      codeInput.classList.add('error');
+      errorMsg.textContent    = msg;
+      errorMsg.style.display  = 'block';
+    }
+
+    /* Check for ?code= in URL so clients can be linked directly */
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('code')) {
+      codeInput.value = params.get('code').toUpperCase();
+      unlockBtn.click();
+    }
+  </script>
+</body>
+</html>
