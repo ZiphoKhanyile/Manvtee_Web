@@ -119,11 +119,16 @@
       </div>
 
       <form id="deliveryForm">
-        <div class="form-group">
+                <div class="form-group">
           <select id="bookingSelect" required>
             <option value="" disabled selected>Select completed booking</option>
           </select>
         </div>
+
+        <!-- Booking preview after selection -->
+        <p id="clientPreview" style="display:none;font-size:11px;color:var(--gold);
+          letter-spacing:0.04em;margin:-8px 0 12px;padding:8px 12px;
+          background:rgba(224,168,34,0.06);border-left:2px solid var(--gold);"></p>
 
         
 

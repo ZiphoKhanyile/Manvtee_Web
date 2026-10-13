@@ -130,8 +130,8 @@ function renderCard(d) {
     <div class="delivery-info">
       <p class="delivery-service">${escHtml(service)}</p>
       <p class="delivery-client">${escHtml(d.client_name)}${email ? ' · ' + escHtml(email) : ''}</p>
-            <div class="delivery-meta">
 
+      <div class="delivery-meta">
         <!-- ACCESS CODE — UUID derived, this is what unlocks the gallery -->
         <span class="delivery-code" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:10px;letter-spacing:0.06em;color:rgba(255,255,255,0.3);text-transform:uppercase;">Access Code</span>
@@ -155,14 +155,14 @@ function renderCard(d) {
 
         <!-- Expiry -->
         ${expiryHtml}
-
       </div>
 
       <!-- PHOTO UPLOAD PANEL -->
-            <div class="upload-panel" id="uploadPanel-${d.id}" style="display:none;">
+      <div class="upload-panel" id="uploadPanel-${d.id}" style="display:none;">
 
         <!-- Client access code visible when managing photos -->
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0 14px;
+                    border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:14px;flex-wrap:wrap;">
           <span style="font-size:10px;letter-spacing:0.06em;color:rgba(255,255,255,0.3);text-transform:uppercase;">Client Access Code</span>
           <strong style="letter-spacing:0.12em;color:#e0a822;font-size:14px;">${code}</strong>
           <button onclick="navigator.clipboard.writeText('${code}').then(()=>showToast('Code copied!'))"
@@ -246,7 +246,7 @@ function renderCard(d) {
 
   /* Toggle upload panel */
   card.querySelector('.upload-toggle-btn').addEventListener('click', () => {
-    const panel = document.getElementById(`uploadPanel-${d.id}`);
+    const panel  = document.getElementById(`uploadPanel-${d.id}`);
     const isOpen = panel.style.display !== 'none';
     panel.style.display = isOpen ? 'none' : 'block';
     if (!isOpen) loadUploadedPhotos(d.id);
@@ -259,8 +259,8 @@ function renderCard(d) {
 
   /* Drag and drop */
   const drop = card.querySelector(`#uploadDrop-${d.id}`);
-  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+  drop.addEventListener('dragover',  (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
+  drop.addEventListener('dragleave', ()  => drop.classList.remove('drag-over'));
   drop.addEventListener('drop', (e) => {
     e.preventDefault();
     drop.classList.remove('drag-over');
@@ -293,7 +293,6 @@ async function uploadPhotos(deliveryId, files) {
     progressLabel.textContent = `Uploading ${uploaded + 1} of ${files.length}…`;
     progressFill.style.width  = `${Math.round((uploaded / files.length) * 100)}%`;
 
-    /* Upload to storage */
     const { error: storageErr } = await db.storage
       .from('galleries')
       .upload(path, file, { upsert: false });
@@ -304,10 +303,8 @@ async function uploadPhotos(deliveryId, files) {
       continue;
     }
 
-    /* Get public URL */
     const { data: urlData } = db.storage.from('galleries').getPublicUrl(path);
 
-    /* Insert record into gallery_photos */
     const { error: dbErr } = await db.from('gallery_photos').insert({
       delivery_id:  deliveryId,
       storage_path: path,
@@ -361,16 +358,13 @@ async function loadUploadedPhotos(deliveryId) {
     </div>
   `).join('');
 
-  /* Delete individual photo */
   grid.querySelectorAll('.thumb-delete').forEach(btn => {
     btn.addEventListener('click', async () => {
       const photoId = btn.dataset.photoId;
       const path    = btn.dataset.path;
       if (!confirm('Remove this photo?')) return;
-
       await db.storage.from('galleries').remove([path]);
       await db.from('gallery_photos').delete().eq('id', photoId);
-
       btn.closest('.uploaded-thumb').remove();
       showToast('Photo removed.');
     });
@@ -478,7 +472,6 @@ async function commitStatusUpdate(id, newStatus, card) {
 
   if (error) { showToast('Update failed: ' + error.message, 'error'); return; }
 
-  /* Send email when marked as Delivered */
   if (isSent) {
     const delivery = deliveries.find(d => d.id === id);
     const email    = delivery?.bookings?.client_email;
@@ -496,7 +489,6 @@ async function commitStatusUpdate(id, newStatus, card) {
             service_name: delivery.bookings?.service_name || 'your session',
             gallery_url:  window.location.origin + '/gallery.html?code=' + code,
             access_code:  code,
-            password:     delivery.password || 'No password set',
             expires_at:   delivery.expires_at || 'No expiry',
           }
         );
@@ -512,15 +504,14 @@ async function commitStatusUpdate(id, newStatus, card) {
     showToast('Status updated.');
   }
 
-  /* Update local state + DOM */
   const item = deliveries.find(d => d.id === id);
   if (item) item.status = newStatus;
   card.dataset.status = newStatus;
-  card.querySelector('.delivery-status-label').className = `delivery-status-label status-${newStatus}`;
+  card.querySelector('.delivery-status-label').className  = `delivery-status-label status-${newStatus}`;
   card.querySelector('.delivery-status-label').textContent = capitalise(newStatus);
 
   if (isSent) {
-    const select = card.querySelector('.status-select');
+    const select         = card.querySelector('.status-select');
     select.value         = 'delivered';
     select.disabled      = true;
     select.style.opacity = '0.4';
@@ -595,14 +586,6 @@ function getPeriodStart(period, now) {
 }
 
 // =============================================
-//  PASSWORD GENERATOR
-// =============================================
-function generatePassword(length = 10) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
-  return Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-}
-
-// =============================================
 //  MODAL — CREATE DELIVERY
 // =============================================
 function bindModal() {
@@ -616,10 +599,23 @@ function bindModal() {
   nextYear.setFullYear(nextYear.getFullYear() + 1);
   document.getElementById('expiresAt').value = nextYear.toISOString().split('T')[0];
 
-  /* Generate and preview password each time modal opens */
+  /* Open modal */
   openBtn.addEventListener('click', () => {
     modal.classList.add('active');
-    document.getElementById('galleryPassword').value = generatePassword();
+    /* Reset preview */
+    const preview = document.getElementById('clientPreview');
+    if (preview) preview.style.display = 'none';
+  });
+
+  /* Auto-fill client preview when booking selected */
+  document.getElementById('bookingSelect').addEventListener('change', (e) => {
+    const booking = bookingsCache.find(b => b.id === e.target.value);
+    if (!booking) return;
+    const preview = document.getElementById('clientPreview');
+    if (preview) {
+      preview.textContent    = `${booking.client_name} · ${booking.service_name} · ${booking.session_date}`;
+      preview.style.display  = 'block';
+    }
   });
 
   closeBtn.addEventListener('click', () => closeModal(modal, form));
@@ -635,15 +631,14 @@ function closeModal(modal, form) {
   modal.classList.remove('active');
   form.reset();
   document.getElementById('bookingSelect').value = '';
+  const preview = document.getElementById('clientPreview');
+  if (preview) preview.style.display = 'none';
 }
 
 async function handleCreate(form, modal) {
   const bookingId = document.getElementById('bookingSelect').value;
   const expiresAt = document.getElementById('expiresAt').value || null;
   const submitBtn = document.getElementById('submitBtn');
-
-  /* Use the password that was already generated and shown in the field */
-  const password = document.getElementById('galleryPassword').value || generatePassword();
 
   if (!bookingId) {
     showToast('Please select a booking.', 'error');
@@ -661,9 +656,9 @@ async function handleCreate(form, modal) {
     .insert({
       booking_id:  bookingId,
       client_name: clientName,
-      /* gallery_url points to our own gallery page — code is derived from the delivery UUID */
+      /* gallery_url points to our own gallery page — access code derived from delivery UUID */
       gallery_url: window.location.origin + '/gallery.html',
-      password:    password,
+      password:    null,
       expires_at:  expiresAt,
       is_sent:     false,
     })
@@ -695,7 +690,7 @@ async function handleCreate(form, modal) {
   if (usedOpt) usedOpt.remove();
 
   if (sel.options.length <= 1) {
-    const opt = document.createElement('option');
+    const opt       = document.createElement('option');
     opt.disabled    = true;
     opt.textContent = 'All completed bookings have deliveries';
     sel.appendChild(opt);
