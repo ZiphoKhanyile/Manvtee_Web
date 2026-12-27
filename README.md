@@ -57,7 +57,7 @@ Then connect your own backend:
 2. Put your project URL and **anon** key in `frontend/javascript/supabase.js`.
 3. Add your EmailJS service and template IDs where the `EMAILJS_*` constants are defined.
 
-> **Security note:** the anon key is meant to be public, so everything depends on **Row Level Security**. Keep RLS on for every table, and only allow admin reads and writes for users listed in `admin_users`. Never put a `service_role` key in this folder.
+
 
 ## Project layout
 
